@@ -1,0 +1,17 @@
+{
+  "archive_md5": "cab184cfc2fe12c0834bc46188c0f330",
+  "ambient_records_including_filler": {
+    "ambient_dyno_drive_basic_long.log": 2991272,
+    "ambient_dyno_drive_basic_short.log": 1063624,
+    "ambient_dyno_drive_benign_anomaly.log": 771519,
+    "ambient_dyno_drive_extended_long.log": 1424208,
+    "ambient_dyno_drive_extended_short.log": 790442,
+    "ambient_dyno_drive_radio_infotainment.log": 932852,
+    "ambient_dyno_drive_winter.log": 114148,
+    "ambient_dyno_exercise_all_bits.log": 4419422,
+    "ambient_dyno_idle_radio_infotainment.log": 1572318,
+    "ambient_dyno_reverse.log": 123047,
+    "ambient_highway_street_driving_diagnostics.log": 1124751,
+    "ambient_highway_street_driving_long.log": 8821916
+  }
+}
