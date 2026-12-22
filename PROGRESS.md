@@ -1,8 +1,9 @@
 # Progress
 
-- Current phase — Phase 5 complete. Continue without questions per user instruction.
-- Last gate completed — Gate 5.
-- Next step — Apply Audsley and generate the README.
+- Current phase — Phase 6 complete. All planned phases complete locally.
+- Last gate completed — Gate 6. User requested uninterrupted completion after Gate 1.
+- Open questions — Actual priorities, DLCs, deadlines and physical bit rate cannot be recovered from ROAD alone.
+- Next step — None required locally. The earlier private push covered Phases 0 and 1 only.
 
 ## Gate 1
 
@@ -27,3 +28,14 @@ First hit at 82.999914% on target 4, original 425000 ns versus observed 450998 n
 ## Gate 5
 
 All three methods find no headroom in the synthetic priority order. At J=0 the first sampled miss is near 15.7096% at either rate. With spread it is near 0.01405% at 500 kbit/s and 0.00703% at 1 Mbit/s. Alias 671 limits all cases. See results/road.md for 420 rows and brackets.
+
+## Gate 6
+
+Audsley preserves periods and removes all corrected misses at zero jitter (10 at 500 kbit/s and 3 at 1 Mbit/s before repair). With the spread stress setting, 30A and 671 fail even alone. See results/priority.json. The raw-data rebuild matched earlier tracked results. The generated README passed its drift test and an injected numerical change failed as expected. All 20 tests passed.
+
+| Mutation | Result | Observed ns | Mutant ns |
+|---|---|---:|---:|
+| Drop blocking | Caught | 384999 | 250000 |
+| First instance only | Caught | 6727999 | 5464000 |
+| Ignore stuffing | Caught | 384999 | 345000 |
+| Strict arrival boundary | Caught | 1816000 | 1064000 |

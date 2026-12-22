@@ -13,3 +13,5 @@ reproduce:
 	MPLCONFIGDIR=$(CURDIR)/data/mpl XDG_CACHE_HOME=$(CURDIR)/data/cache $(PYTHON) -m search.optimism
 	$(PYTHON) -m search.road
 	$(PYTHON) -m search.report
+	$(PYTHON) -m analysis.priority
+	$(PYTHON) -m search.readme

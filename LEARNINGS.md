@@ -23,3 +23,14 @@ The 47 µs filter screens impossible intervals but cannot correct timestamp erro
 ## Why does the spread for 671 fail to prove a deadline miss?
 
 An event can occur long after the preceding event and still be queued immediately. The log measures gaps between observed frames. Release jitter concerns variation in delay from an event to queuing. The trace lacks both the underlying event times and the actual deadline. For 671 the modeled deadline comes from the shortest usable gap. Keep J=0 and J=p95−p05, labeling the latter as a stress scenario. Neither establishes a vehicle deadline violation.
+
+# Phases 2–6
+
+The learner asked to continue without gate questions. These are findings from the runs.
+
+- A non-preemptive frame delays higher-priority work. That work can return ahead of a later instance. The busy period starts with a positive seed and excludes the next release at its endpoint. At arbitration itself an equal-time arrival competes.
+- Event response includes queuing jitter. Queue response begins later. Subtracting a queue-only observation from an event-based bound would mix two clocks.
+- Simulation supplies a witness for a specific workload. A gap to an upper bound includes any worst case still undiscovered. Mutation witnesses show which wrong implementations the tests distinguish.
+- An optimistic prediction is unsafe as a bound. It creates a false deadline verdict only when the deadline lies between the prediction and the observation, including equality with the prediction.
+- Bus utilization alone cannot guarantee deadlines. The ROAD model combines minimum sporadic intervals, padded frames, anonymized order and synthetic deadlines. Its limits are conditional on all of them.
+- Audsley fixes the lowest feasible priority at each step. Higher-priority order does not affect the candidate's aggregate interference. No order repairs a message whose own release delay plus transmission time already exceeds its deadline.
