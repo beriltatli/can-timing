@@ -8,3 +8,4 @@ reproduce:
 	$(PYTHON) -m canlog.road
 	$(PYTHON) -m canlog.infer
 	$(PYTHON) -m canlog.report
+	$(PYTHON) -m analysis.paper

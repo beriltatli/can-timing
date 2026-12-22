@@ -1,8 +1,8 @@
 # Progress
 
-- Current phase — Phase 1 complete, waiting at Gate 1.
-- Last gate passed — Gate 0. Both answers reviewed in LEARNINGS.md. GO received for Phase 1.
-- Next step — Review the answers below and record them in LEARNINGS.md. Wait for GO before Phase 2. Start that phase with the Davis example.
+- Current phase — Phase 2 complete. Continue through Phase 6 without questions per user instruction.
+- Last gate passed — Gate 2. Gate 1 authorized by GO.
+- Next step — Independent simulation and mutation checks.
 
 ## Gate 1
 
@@ -12,7 +12,6 @@ Worst-stuffed standard-frame model utilization at both J=0 and J=p95−p05 is 65
 
 Reproduction uses Python 3.11 in .venv with requirements.txt installed. Run make check and make reproduce.
 
-Open questions
+## Gate 2
 
-1. Why does rejecting gaps under 47 µs still leave the bit rate uncertain?
-2. Why can 671 have J greater than its deadline without proving a real missed deadline?
+results/paper.json reproduces the worked examples. For C, busy period in ms 1 → 3 → 4 → 6 → 7 → 7. Queue iterations 0 → 2 → 2 and 3 → 4 → 5 → 6 → 6. Responses 3 and 3.5 against 3.25. Table 1 is transcribed context. Tables 2–5 are tested.
