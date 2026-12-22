@@ -1,4 +1,4 @@
-PYTHON = python3.11
+PYTHON = .venv/bin/python
 
 .PHONY: check reproduce
 check:
@@ -6,3 +6,5 @@ check:
 
 reproduce:
 	$(PYTHON) -m canlog.road
+	$(PYTHON) -m canlog.infer
+	$(PYTHON) -m canlog.report

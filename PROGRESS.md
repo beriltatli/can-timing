@@ -1,26 +1,18 @@
 # Progress
 
-- Current phase — Phase 0 complete, waiting at Gate 0.
-- Last gate passed — None.
-- Next step — Review both answers, correct misconceptions and record the exchange in LEARNINGS.md. Wait for GO before starting Phase 1.
+- Current phase — Phase 1 complete, waiting at Gate 1.
+- Last gate passed — Gate 0. Both answers reviewed in LEARNINGS.md. GO received for Phase 1.
+- Next step — Review the answers below and record them in LEARNINGS.md. Wait for GO before Phase 2. Start that phase with the Davis example.
 
-## Gate 0
+## Gate 1
 
-All three PDFs in refs/ are readable. The local ROAD archive MD5 matched Zenodo (data/MANIFEST.txt). make check passed all four tests. make reproduce parsed 24,149,519 published records including filler in 12 ambient logs. Independent unzip and grep counts agreed for each log. See results/ambient_counts.json. No bit rate or jitter assumption enters these counts.
+See results/message_set.md for all aliases and results/message_set.json for machine-readable evidence. All 12 ambient logs reconciled with Gate 0. There are 103 periodic and 2 sporadic reconstructions. Ten classifications have mixed evidence. FFF is excluded. Published DLC 8 is padded, priorities are synthetic, and deadlines equal modeled intervals. The 47 µs screen rejects 64.09% of adjacent pairs. Rate remains unresolved.
 
-First five lines from ambient_dyno_drive_basic_long.log
+Worst-stuffed standard-frame model utilization at both J=0 and J=p95−p05 is 65.674% at 500 kbit/s and 32.837% at 1 Mbit/s. The spread for 30A and 671 exceeds D. Keep this sensitivity scenario visible. Separate release-to-completion from queue-to-completion when comparing results. No original-vehicle guarantee follows.
 
-```text
-(1110000000.000000) can0 0F4#960C010204B10240
-(1110000000.000001) can0 32D#0000042758010000
-(1110000000.001020) can0 69E#0440047E1FC01542
-(1110000000.001021) can0 125#9000401F41BE7960
-(1110000000.002917) can0 2E1#0000000000000004
-```
+Reproduction uses Python 3.11 in .venv with requirements.txt installed. Run make check and make reproduce.
 
 Open questions
 
-1. Why is the first one-microsecond gap weak evidence for the bus bit rate?
-2. What would go wrong if we treated FFF as one periodic message?
-
-Scope for discussion before inference — refs/02_verma_road_dataset.pdf §§4.2 and 6.2 describe shuffled priorities, removed traffic, filler, padded payloads and 100 µs timestamp accuracy. Report a reconstructed workload with explicit assumptions. The original vehicle's timing guarantees cannot be recovered from these logs alone.
+1. Why does rejecting gaps under 47 µs still leave the bit rate uncertain?
+2. Why can 671 have J greater than its deadline without proving a real missed deadline?
