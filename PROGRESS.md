@@ -1,8 +1,8 @@
 # Progress
 
-- Current phase — Phase 4 complete. Continue without questions per user instruction.
-- Last gate completed — Gate 4.
-- Next step — Run ROAD scenarios and breakdown searches.
+- Current phase — Phase 5 complete. Continue without questions per user instruction.
+- Last gate completed — Gate 5.
+- Next step — Apply Audsley and generate the README.
 
 ## Gate 1
 
@@ -23,3 +23,7 @@ results/paper.json reproduces the worked examples. For C, busy period in ms 1 �
 ## Gate 4
 
 First hit at 82.999914% on target 4, original 425000 ns versus observed 450998 ns. First false pass 715000 ≤ 826531 < 888469 ns. Of 1000 trials per bin, 21 and 258 optimistic sets in the top two bins, zero elsewhere. See results/optimism.png and JSON.
+
+## Gate 5
+
+All three methods find no headroom in the synthetic priority order. At J=0 the first sampled miss is near 15.7096% at either rate. With spread it is near 0.01405% at 500 kbit/s and 0.00703% at 1 Mbit/s. Alias 671 limits all cases. See results/road.md for 420 rows and brackets.

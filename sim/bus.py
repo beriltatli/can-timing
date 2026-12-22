@@ -65,6 +65,7 @@ def critical_instant(messages, bit, target, completions):
 def adversarial(messages, bit, target, completions, seed, trials=8, steps=12):
     rng = Random(seed)
     best = None
+    peaks = Evidence([0]*len(messages), [0]*len(messages))
     for attempt in range(trials + steps):
         if attempt < trials:
             offsets = [rng.randrange(m.period) for m in messages]
@@ -78,7 +79,10 @@ def adversarial(messages, bit, target, completions, seed, trials=8, steps=12):
             offsets[i] = (offsets[i] + rng.randint(-radius, radius)) % m.period
             delays[i] = tuple(rng.randint(0, m.jitter) for _ in range(4))
         observed = simulate(messages, bit, offsets, delays, completions)
+        for peak, sample in zip(peaks, observed):
+            for index, value in enumerate(sample):
+                peak[index] = max(peak[index], value)
         if best is None or observed.event[target] > best.event[target]:
             chosen = offsets, delays
             best = observed
-    return best
+    return peaks

@@ -54,6 +54,9 @@ class Bus:
             raise ValueError("Bit time must be a positive integer number of ns")
         self.bit = 1_000_000_000 // rate
         self.traffic = tuple((m, self.bit * frame_bits(m.dlc, m.extended)) for m in messages)
+        self._loads = [Fraction()]
+        for m, tx in self.traffic:
+            self._loads.append(self._loads[-1] + Fraction(tx, m.period))
         self.maximum = self.bit * frame_bits(8, allow_extended or any(m.extended for m, _ in self.traffic))
 
     def blocking(self, index):
@@ -62,7 +65,7 @@ class Bus:
 
     def utilization(self, count):
         # Eq. (9). Keep the convergence check exact even close to saturation.
-        return sum((Fraction(tx, m.period) for m, tx in self.traffic[:count]), Fraction())
+        return self._loads[count]
 
     def _queue(self, index, base, seed):
         # Eqs. (7), (11), (15)–(17). Count arrivals at arbitration.

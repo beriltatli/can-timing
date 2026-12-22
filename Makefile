@@ -11,3 +11,5 @@ reproduce:
 	$(PYTHON) -m analysis.paper
 	$(PYTHON) -m tests.properties
 	MPLCONFIGDIR=$(CURDIR)/data/mpl XDG_CACHE_HOME=$(CURDIR)/data/cache $(PYTHON) -m search.optimism
+	$(PYTHON) -m search.road
+	$(PYTHON) -m search.report
