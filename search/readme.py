@@ -25,6 +25,11 @@ def render():
     scenarios = read("road")
     priority = read("priority")
     data = read("message_set")
+    fd = read("fd")
+    example = fd["cases"]["500000-2000000-11-64"]
+    vector = fd["streams"][1]
+    clean = example["runs"]["clean"][1][4]
+    delayed = next(e[4] for e in example["runs"]["1-2"] if e[0] == 1 and not e[-1])
     base = scenarios[0]
     limit = base["breakdown"]["corrected"]
     count = sum(r["trials"] for r in random["bins"])
@@ -39,13 +44,19 @@ def render():
 
 ## What this analysis does not cover
 
-This is a single error-free Classical CAN bus. It excludes gateway delays between buses, controller-internal queuing, software release jitter derived from scheduling tasks, retransmissions and CAN FD. ROAD anonymization removed priority information and traffic, merged streams and padded payloads. These results cannot certify the source vehicle.
+The ROAD analysis assumes a single error-free Classical CAN bus. It excludes gateway delays between buses, controller-internal queuing, software release jitter derived from scheduling tasks, retransmissions and CAN FD. ROAD anonymization removed priority information and traffic, merged streams and padded payloads. These results cannot certify the source vehicle.
 
 ## Interactive dashboard
 
 Open [dashboard.html](dashboard.html) locally in a browser. It embeds the results and font, so it works offline. Select a response bar for exact timings, filter the message table or export CSV. **Priority lab** compares fixed alias and Audsley orders as periods scale at zero jitter. Its separate interval experiment varies the sporadic assumptions. **Bus replay** steps through the Davis example and both search witnesses. **Validation** displays the test evidence.
 
 Run `make dashboard` to rebuild the HTML and [experiments](results/experiments.json) from the existing reports. The slider selects precomputed points. The displayed loads describe a model, not live traffic.
+
+## Synthetic CAN FD and fault injection
+
+The [CAN FD tab](dashboard.html#fd) runs independently of ROAD. Change nominal and data rates, identifier width, Vector payload and failed attempts. Select any timeline segment to inspect its timing or export both schedules. [All {sum(len(c["runs"]) for c in fd["cases"].values()):,} offline traces](results/fd.json) use synchronous fictional streams in priority order with zero jitter. We drain releases from a {ms(fd["window_ns"])} ms window.
+
+At {fd["nominal_rates"][0]//1000} kbit/s nominal and {fd["data_rates"][1]//1000000} Mbit/s data, the default {vector["payload"]}-byte Vector response moves from {ms(clean)} to {ms(delayed)} ms after two failed attempts. Its deadline is {ms(vector["deadline_ns"])} ms. Each failed attempt occupies a full frame plus {fd["recovery_bits"]} nominal recovery bits. A higher-priority release can win arbitration before the retry. This stress model adapts Davis’s Classical CAN recovery allowance. It does not model physical faults, error confinement or bus-off. [Frame budget references](refs/SOURCES.md) explain the timing assumptions.
 
 ## Evidence from the reconstructed bus
 

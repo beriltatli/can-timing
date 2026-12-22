@@ -4,11 +4,13 @@ const $ = (s) => document.querySelector(s);
 const messages = data.message_set.messages;
 const views = {
   overview: 'Overview',
+  fd: 'CAN FD',
   lab: 'Priority lab',
   replay: 'Bus replay',
   tests: 'Validation',
 };
 const paths = {
+  fd: 'M2 6h7l4 6-4 6H2l4-6zM14 6l5 6-5 6',
   overview: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   lab: 'M3 6h9m4 0h5M3 18h3m4 0h11M14 4v4M8 16v4M3 12h13m4 0h1M18 10v4',
   replay: 'M2 12h5V5h6v14h5v-7h4',
@@ -101,7 +103,7 @@ dialog.onclick = (e) => {
     dialog.close();
 };
 $('#help').innerHTML = icon('info');
-$('#help').onclick = () =>
+const showOverviewHelp = () =>
   modal(
     'About this analysis',
     `
@@ -586,6 +588,7 @@ function validation() {
   };
   $('#export').onclick = () => download('validation', bins);
 }
+/* FD_LAB */
 function render() {
   stop();
   redraw = null;
@@ -599,8 +602,10 @@ function render() {
     .join('');
   $('#source').innerHTML =
     icon('db') + (['overview', 'lab'].includes(view) ? 'ROAD ambient' : 'Test cases');
+  if (view === 'fd') $('#source').innerHTML = icon('db') + 'Synthetic';
+  $('#help').onclick = view === 'fd' ? fdHelp : showOverviewHelp;
   document.title = views[view] + ' · CAN Timing';
-  ({ overview, lab, replay, tests: validation })[view]();
+  ({ overview, fd, lab, replay, tests: validation })[view]();
   if ($('#rate'))
     $('#rate').onchange = (e) => {
       rate = +e.target.value;

@@ -7,6 +7,7 @@ import json
 from analysis.can import Bus, Message
 from search.road import workload
 from sim.bus import simulate
+from sim.fd import scenarios
 from dashboard.sensitivity import sensitivity
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,14 +73,16 @@ def experiments():
 def document():
     source = (ASSETS / "index.html").read_text()
     payload = {name: read(name) for name in ("road", "message_set", "priority", "optimism",
-                                            "properties", "experiments")}
+                                            "properties", "experiments", "fd")}
     font = b64encode((ASSETS / "public-sans.woff2").read_bytes()).decode()
     css = (ASSETS / "style.css").read_text().replace("@FONT@", font)
+    code = (ASSETS / "app.js").read_text().replace("/* FD_LAB */", (ASSETS / "fd.js").read_text())
     return (source.replace("@STYLE@", css).replace("@LICENSE@", (ASSETS / "OFL.txt").read_text())
-            .replace("@APP@", (ASSETS / "app.js").read_text())
+            .replace("@APP@", code)
             .replace("@DATA@", json.dumps(payload, separators=(",", ":")).replace("<", r"\u003c")))
 
 
 if __name__ == "__main__":
+    (RESULTS / "fd.json").write_text(json.dumps(scenarios(), separators=(",", ":"))+"\n")
     (RESULTS / "experiments.json").write_text(json.dumps(experiments(), separators=(",", ":"))+"\n")
     (ROOT / "dashboard.html").write_text(document())

@@ -1,9 +1,9 @@
 # Progress
 
-- Current phase — Phase 7 complete. Offline dashboard and sensitivity experiments delivered locally.
-- Last gate completed — Gate 7. The learner requested uninterrupted completion.
-- Open questions — Physical rate, original priorities, deadlines, DLC and actual release jitter remain unobservable.
-- Next step — Open dashboard.html locally. No publication requested for this phase.
+- Current phase — Phase 8 complete. CAN FD and fault injection are available in the offline dashboard.
+- Last gate completed — Gate 8. The learner requested uninterrupted completion.
+- Open questions — Original physical bus assumptions remain unresolved. FD experiments are entirely fictional.
+- Next step — Open dashboard.html and choose CAN FD. Changes remain local.
 
 ## Gate 1
 
@@ -47,3 +47,11 @@ The self-contained dashboard supports all four ROAD scenarios, sortable message 
 The 18 sensitivity cases vary sporadic intervals and deadlines separately from the main workload. At 500 kbit/s with J=0, changing only 671 from the usable minimum to p05 moved the first corrected miss from 15.71% (671) to 21.78% (6E0). This is a hypothetical change to the model, not a repair.
 
 Run make dashboard to regenerate experiments and HTML from the checked-in results. make reproduce also rebuilds them from raw data. All 24 tests passed. The optional offline browser suite runs via node tests/dashboard.cjs with Playwright and Chrome installed. Tested at 1440, 768 and 390 px.
+
+## Gate 8
+
+The CAN FD tab uses Pulse, Vector and Status with synchronous releases, no jitter, a 4 ms release window and queue drain. It includes 320 configurations and 3,200 schedules. The first instance of a selected stream can fail up to three times. Each failure charges a full attempt plus 31 nominal recovery bits as a stress assumption, followed by fresh arbitration. See results/fd.json and refs/SOURCES.md.
+
+At 500 kbit/s nominal, 11-bit identifiers and 64-byte Vector, two failures change the response from 0.5285 ms to 1.5865 ms at 2 Mbit/s. At 4 Mbit/s with the same failures it takes 0.92575 ms. Deadline 1.2 ms. No claim of physical fault behavior or analytical FD schedulability.
+
+make dashboard and make check passed with 29 tests. Offline browser checks passed at 1440, 768 and 390 px, including fault controls, timing display, CRC boundary, CSV and reset. Prior ROAD results were unchanged.

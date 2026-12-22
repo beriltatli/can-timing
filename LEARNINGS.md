@@ -38,3 +38,7 @@ The learner asked to continue without gate questions. These are findings from th
 # Dashboard and sensitivity
 
 When a sporadic minimum changes, both modeled demand and the implicit deadline change. The first failure can move to another alias. The sensitivity panel leaves the original model intact so this effect remains visible. A fixed priority order tested at multiple loads answers a different question from finding a new feasible order at each load.
+
+# CAN FD and fault injection
+
+The data phase can run faster while arbitration and recovery retain the nominal bit time. A failed frame does not reserve the next transmission slot. In the fictional default case the two failed attempts and recovery cost 935 µs. Pulse becomes ready before the retry and adds another 123 µs. The original release and deadline stay fixed across attempts. A finite trace demonstrates one schedule and cannot establish a worst-case guarantee.

@@ -1039,3 +1039,161 @@ input[type='range']:focus-visible {
     margin-top: 5px;
   }
 }
+.fd-config {
+  display: grid;
+  grid-template-columns: 1.95fr 1fr;
+  gap: 26px;
+}
+.fd-config section + section {
+  border-left: 1px solid var(--edge);
+  padding-left: 25px;
+}
+.fd-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 13px 0;
+}
+.fd-config section + section .fd-fields {
+  grid-template-columns: 1fr 1.3fr;
+}
+.fd-fields > div > span {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+  margin-bottom: 6px;
+}
+.fd-fields .control {
+  justify-content: space-between;
+  background: var(--ground);
+}
+.fd-fields select {
+  width: calc(100% + 20px);
+}
+.fault-buttons {
+  display: flex;
+  gap: 5px;
+}
+.fault-buttons button {
+  padding: 0;
+  flex: auto;
+  justify-content: center;
+}
+.fault-buttons [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #1b312f;
+}
+.fd-timeline svg[viewBox='0 0 1080 164'] {
+  display: block;
+  width: 100%;
+  min-width: 840px;
+  margin: 16px 0;
+}
+.fd-timeline text {
+  font-size: 12px;
+}
+.fd-timeline .fd-text {
+  fill: #17191c;
+  font-weight: 600;
+  pointer-events: none;
+}
+.fd-timeline g[data-event] {
+  cursor: pointer;
+}
+.fd-timeline g.selected rect:first-child,
+.fd-timeline g:hover rect:first-child {
+  stroke: white;
+  stroke-width: 2px;
+}
+.fd-detail {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.fd-detail p {
+  color: var(--ink);
+}
+.fd-timeline button {
+  height: 32px;
+  padding: 0 7px;
+}
+.dot.recover {
+  background: #efbb69;
+}
+.dot.striped {
+  background: #ffaaa0;
+  border-left: 3px solid #da7977;
+  border-right: 2px solid #da7977;
+}
+#fd-method {
+  display: inline-flex;
+  color: var(--accent);
+}
+@media (max-width: 1220px) {
+  .mast {
+    gap: 24px;
+  }
+  nav {
+    gap: 16px;
+  }
+  .fd-config {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  .fd-config section + section {
+    border-left: none;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .fd-config section + section .fd-fields {
+    grid-template-columns: repeat(2, minmax(0, 220px));
+  }
+}
+@media (max-width: 840px) {
+  .mast {
+    gap: 14px;
+  }
+  nav {
+    gap: 12px;
+    font-size: 12px;
+  }
+  .fd-fields {
+    gap: 7px;
+  }
+  .fd-fields .control {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 700px) {
+  .mast {
+    gap: 0;
+  }
+  nav {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .fd-fields,
+  .fd-config section + section .fd-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fd-fields .control,
+  .fault-buttons button {
+    height: 42px;
+  }
+  .fd-config section,
+  .fd-fields > div {
+    min-width: 0;
+  }
+  .fd-detail .actions {
+    margin-left: auto;
+  }
+  .fd-timeline .legend {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .fd-timeline button {
+    height: 42px;
+    width: 44px;
+    justify-content: center;
+  }
+}
