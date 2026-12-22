@@ -10,6 +10,12 @@ const views = {
   tests: 'Validation',
 };
 const paths = {
+  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
+  moon: 'M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z',
+  rotate: 'M7 7l-4 4 4 4M3 11c1-7 20-6 18 2-1 4-7 5-12 4',
+  expand: 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
+  check: 'M4 12l5 5L20 6',
+
   fd: 'M2 6h7l4 6-4 6H2l4-6zM14 6l5 6-5 6',
   overview: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   lab: 'M3 6h9m4 0h5M3 18h3m4 0h11M14 4v4M8 16v4M3 12h13m4 0h1M18 10v4',
@@ -112,17 +118,47 @@ const showOverviewHelp = () =>
  <h3>Jitter and rate</h3><p>The spread setting uses the difference between the 95th and 5th percentiles of arrival gaps. It is a stress test. Neither release jitter nor the physical bus rate can be read reliably from the log.</p>
  <h3>Evidence</h3><p>Bounds follow Davis et al. (2007). The independent simulator measures both event and enqueue latency. ROAD data by Bridges et al., ORNL, CC BY 4.0. Zenodo record 10462796. All calculations are stored locally.</p>`,
   );
+function comparison(r) {
+  const solution = data.priority.find((p) => p.rate === rate && p.jitter === jitter);
+  if (!solution.feasible)
+    return (
+      '<p class="hint">No feasible order for spread jitter. ' +
+      solution.impossible_alone.map((k) => '0x' + k).join(' and ') +
+      ' miss even on an otherwise idle bus.</p>'
+    );
+  const revised = solution.responses_ns[r.alias];
+  const cap = Math.max(r.deadline_ns, r.corrected_ns, revised);
+  const line = (label, t) => `<div class="meter-caption">${label}<b>${ms(t, 3)} ms</b></div>
+ <div class="meter" style="--fraction:${(100 * t) / cap}%;--limit:${(r.deadline_ns * 100) / cap}%;--color:var(--${t > r.deadline_ns ? 'bad' : 'accent'})"></div>`;
+  return `<section class="compare-detail"><h3>Corrected response vs deadline</h3>${line('Alias order · #' + r.priority, r.corrected_ns)}${line('Audsley · #' + (solution.order.indexOf(r.alias) + 1), revised)}<small>Vertical mark · ${ms(r.deadline_ns, 3)} ms deadline</small></section>`;
+}
 function details(r) {
   const m = messages[r.priority - 1];
   modal(
     'CAN ID 0x' + r.alias,
     `<p class="hint">${rate / 1000} kbit/s · ${jitter === 'zero' ? 'Zero jitter' : 'Spread jitter'} · Priority ${r.priority}</p>
  <h3 class="${late(r) ? 'neg' : 'pos'}">${late(r) ? 'Missed by' : 'Met with'} ${ms(Math.abs(r.slack), 3)} ms ${late(r) ? '' : 'to spare'}</h3>
- ${pair('Deadline', full(r.deadline_ns))}${pair('Simulated from event', full(r.simulated_ns))}${pair('Simulated from enqueue', full(r.queued_ns))}
+ ${comparison(r)}
+ <details open><summary>Exact timings</summary>${pair('Deadline', full(r.deadline_ns))}${pair('Simulated from event', full(r.simulated_ns))}${pair('Simulated from enqueue', full(r.queued_ns))}
  ${pair('Corrected bound', full(r.corrected_ns))}${pair('Original prediction', full(r.original_ns))}${pair('Bound − simulation', full(r.gap_ns))}
- <h3>Inference evidence</h3>${pair('Modeled stream', m.kind)}${pair('Records', fmt(m.records, 0))}${pair('Minimum gap', ms(m.min_ns, 3) + ' ms')}${pair('Median gap', ms(m.median_ns, 3) + ' ms')}${pair('P05 – P95', ms(m.p05_ns, 3) + ' – ' + ms(m.p95_ns, 3) + ' ms')}${pair('Release jitter setting', ms(m.jitter_ns[jitter], 3) + ' ms')}
+ </details><h3>Inference evidence</h3>${pair('Modeled stream', m.kind)}${pair('Records', fmt(m.records, 0))}${pair('Minimum gap', ms(m.min_ns, 3) + ' ms')}${pair('Median gap', ms(m.median_ns, 3) + ' ms')}${pair('P05 – P95', ms(m.p05_ns, 3) + ' – ' + ms(m.p95_ns, 3) + ' ms')}${pair('Release jitter setting', ms(m.jitter_ns[jitter], 3) + ' ms')}
  <p class="hint">${m.mixed_evidence ? 'Mixed timing evidence. ' : ''}The deadline uses the ${m.kind === 'periodic' ? 'median' : 'shortest usable'} arrival gap. The log contains no measured deadline.</p>`,
   );
+}
+/* VEHICLE */
+let highlighted = null;
+function mark(index) {
+  if (highlighted !== null) {
+    document
+      .querySelectorAll('#plot [data-i="' + highlighted + '"], tr[data-id="' + highlighted + '"]')
+      .forEach((el) => el.classList.remove('focused'));
+  }
+  highlighted = index;
+  if (index !== null) {
+    document
+      .querySelectorAll('#plot [data-i="' + index + '"], tr[data-id="' + index + '"]')
+      .forEach((el) => el.classList.add('focused'));
+  }
 }
 function overview() {
   const s = scenario();
@@ -135,37 +171,57 @@ function overview() {
   const misses = rows.filter(late).length,
     worst = Math.min(...rows.map((r) => r.slack));
   const peak = Math.max(...rows.map((r) => r.corrected_ns));
-  $('#main').innerHTML =
-    title(
-      'Timing overview',
-      rateSelect() +
-        choices(
-          'jitter',
-          'Jitter',
-          { zero: 'Zero', spread: 'Spread' },
-          jitter,
-          '<span>Jitter</span>',
-        ) +
-        exportButton(),
-    ) +
-    `
- <div class="stats">
- ${stat('message', 'Messages', rows.length)}${stat('warn', 'Deadline misses', misses, '/ ' + rows.length)}
- ${stat('time', 'Peak response', ms(peak), 'ms')}${stat('margin', 'Worst slack', signed(worst), 'ms', worst < 0 ? 'neg' : '')}
- </div>
- <div class="grid">
+  const critical = rows.find((r) => r.slack === worst);
+  const repair = data.priority.find((p) => p.rate === rate && p.jitter === jitter);
+  $('#main').innerHTML = `
+  <section class="overview-head">
+    <div class="context">
+      <div class="source-note">${icon('db')} ROAD ambient <i></i> ${Object.keys(data.message_set.captures).length} captures <i></i> Classical CAN</div>
+      <h1>Timing overview</h1>
+      <p><button class="flat" id="misses">${misses} of ${rows.length} messages</button> exceed their deadlines. <a id="compareOrder" href="#lab">${repair.feasible ? 'Compare priorities' : 'Explore zero jitter'} ${icon('arrow')}</a></p>
+      <div class="tools">${rateSelect()}${choices('jitter', 'Jitter', { zero: 'Zero', spread: 'Spread' }, jitter, '<span>Jitter</span>')}${exportButton()}</div>
+    </div>
+    <div class="model">
+      <canvas id="vehicle" tabindex="0" aria-label="Illustrative car. Drag or use arrow keys to rotate, Home to reset."></canvas>
+      <button class="flat" id="modelReset" title="Reset car view">${icon('rotate')}<span>Drag to rotate</span></button>
+    </div>
+  </section>
+ <div class="grid instruments">
  <section class="panel chart pad"><div class="row"><h2>Response by priority</h2>${choices('metric', 'Chart metric', { time: jitter === 'zero' ? 'Time (ms)' : 'Log ms', ratio: jitter === 'zero' ? 'Deadline (%)' : 'Log deadline %' }, metric)}</div>
- ${legend('Within deadline', 'Missed deadline')}<div class="plot" id="plot" role="group" aria-label="Corrected response bounds by priority"></div></section>
+ <div class="readings">
+   <button id="showMisses"><span>Deadline misses</span><b>${misses}<small> / ${rows.length}</small></b></button>
+   <button id="showPeak"><span>Peak response</span><b>${ms(peak)}<small> ms</small></b></button>
+   <button id="showWorst"><span>Worst slack</span><b class="neg">${signed(worst)}<small> ms</small></b></button>
+ </div>
+ <div class="plot" id="plot" role="group" aria-label="Corrected response bounds by priority"></div>
+ <div class="row chart-foot">${legend('Within deadline', 'Missed deadline')}<button class="flat" id="jumpWorst">Inspect 0x${critical.alias} ${icon('arrow')}</button></div></section>
  <section class="panel pad gauge"><div class="row"><h2>Bus utilization</h2><button id="loadHelp" class="flat" aria-label="Explain bus load">${icon('info')}</button></div>
- <div class="dial">${dial(s.utilization_percent)}<div class="value"><b>${fmt(s.utilization_percent)}%</b><small>Modeled load</small></div></div>
- <div class="summary">${pair('First deadline miss', fmt(s.breakdown.corrected.first_miss_percent, jitter === 'zero' ? 2 : 4) + '%')}${pair('Limiting message', '0x' + s.breakdown.corrected.alias)}</div>
+ <div class="dial">${dial(s.utilization_percent, s.breakdown.corrected.first_miss_percent)}<div class="value"><b>${fmt(s.utilization_percent)}%</b><small>Modeled load</small></div></div>
+ <div class="summary">${pair('First deadline miss', fmt(s.breakdown.corrected.first_miss_percent, jitter === 'zero' ? 2 : 4) + '%')}${pair('Limiting message', '<button class="flat" id="limiting">0x' + s.breakdown.corrected.alias + icon('right') + '</button>')}</div>
  </section></div>
  <section class="panel">
- <div class="row table-top"><div class="label"><h2>Message analysis</h2><small id="count"></small></div>
+ <div class="row table-top"><div class="label"><h2>Message analysis</h2><small id="count"></small><small class="units">ms</small></div>
  <div class="filters"><label class="control">${icon('search')}<input id="search" type="search" maxlength="12" placeholder="Search CAN ID" aria-label="Search CAN ID"></label>
  ${choices('status', 'Deadline status', { all: 'All statuses', miss: 'Missed', met: 'Met' }, filter, icon('filter'))}</div></div>
  <div id="table"></div></section>
  <footer>ROAD ambient reconstruction · ${Object.keys(data.message_set.captures).length} captures · Synthetic priority order · Times in milliseconds. Select a message for exact nanosecond values.</footer>`;
+  const drawModel = vehicle($('#vehicle'));
+  $('#modelReset').onclick = () => $('#vehicle').ondblclick();
+  $('#misses').onclick = $('#showMisses').onclick = () => {
+    filter = 'miss';
+    query = '';
+    page = 0;
+    $('#status').value = filter;
+    $('#search').value = '';
+    table();
+    $('.table-top').scrollIntoView({ block: 'start' });
+  };
+  $('#compareOrder').onclick = () => {
+    loadIndex = -1;
+  };
+  $('#showWorst').onclick = $('#jumpWorst').onclick = () => details(critical);
+  $('#showPeak').onclick = () => details(rows.find((r) => r.corrected_ns === peak));
+  $('#limiting').onclick = () => details(rows.find((r) => r.alias === s.breakdown.corrected.alias));
   $('#loadHelp').onclick = () =>
     modal(
       'Bus utilization',
@@ -214,16 +270,35 @@ function overview() {
         gap_ns: r.gap_ns,
       })),
     );
-  redraw = plot;
+  redraw = () => {
+    plot();
+    drawModel();
+  };
   plot();
   table();
 }
-function dial(load) {
-  const ticks = Array.from({ length: 100 }, (_, i) => {
-    const a = ((-117 + (234 * i) / 99) * Math.PI) / 180;
-    return `<line x1="${150 + 105 * Math.sin(a)}" y1="${130 - 105 * Math.cos(a)}" x2="${150 + 126 * Math.sin(a)}" y2="${130 - 126 * Math.cos(a)}" stroke="${i < Math.round(load) ? 'var(--accent)' : '#353a40'}" stroke-width="2.75"/>`;
+function dial(load, limit) {
+  const point = (v, r) => {
+    const a = ((-120 + 2.4 * v) * Math.PI) / 180;
+    return [160 + r * Math.sin(a), 146 - r * Math.cos(a)];
+  };
+  const segment = (from, to, r) =>
+    `M${point(from, r)} A${r} ${r} 0 ${to - from > 75 ? 1 : 0} 1 ${point(to, r)}`;
+  const ticks = Array.from({ length: 101 }, (_, i) => {
+    const a = point(i, i % 5 ? 110 : 105),
+      b = point(i, 119);
+    return `<path d="M${a}L${b}" stroke="${i <= load ? 'var(--accent)' : 'var(--tick)'}" stroke-width="${i % 5 ? 1.4 : 2}"/>`;
   });
-  return `<svg viewBox="0 0 300 208" aria-hidden="true">${ticks.join('')}<text x="47" y="207" text-anchor="middle">0%</text><text x="253" y="207" text-anchor="middle">100%</text></svg>`;
+  const labels = [0, 25, 50, 75, 100].map((v) => {
+    const [x, y] = point(v, 151);
+    return `<text x="${x}" y="${y + (v === 50 ? 9 : 3)}" text-anchor="middle">${v}%</text>`;
+  });
+  return `<svg viewBox="0 -8 320 245" aria-hidden="true">
+ <g fill="none" stroke-width="8" stroke-linecap="round"><path d="${segment(0, 100, 130)}" stroke="var(--track)"/><path d="${segment(0, load, 130)}" stroke="var(--accent)"/></g>
+ ${ticks.join('')}${labels.join('')}
+ <path d="M${point(limit, 100)}L${point(limit, 138)}" stroke="var(--bad)" stroke-width="2.7"/>
+ <circle cx="${point(load, 130)[0]}" cy="${point(load, 130)[1]}" r="5" stroke="var(--accent)" stroke-width="2" fill="var(--surface)"/>
+ </svg>`;
 }
 function plot() {
   const el = $('#plot'),
@@ -247,7 +322,7 @@ function plot() {
   const ticks = Array.from({ length: log ? 1 + Math.floor((hi - lo) / stride) : 5 }, (_, i) => {
     let v = log ? 10 ** (hi - i * stride) : delta * i,
       t = v >= 1000 ? Number((v / 1000).toFixed(2)) + 'k' : Number(v.toFixed(4));
-    return `<path d="M${left} ${y(v)}H${w - 8}" stroke="#36393e" stroke-dasharray="3 4"/><text x="${left - 9}" y="${y(v) + 4}" text-anchor="end">${t}</text>`;
+    return `<path d="M${left} ${y(v)}H${w - 8}" stroke="var(--gridline)" stroke-dasharray="3 4"/><text x="${left - 9}" y="${y(v) + 4}" text-anchor="end">${t}</text>`;
   });
   const bars = rows.map(
     (r, i) =>
@@ -260,13 +335,17 @@ function plot() {
   const index = (e) => Math.floor((e.clientX - el.getBoundingClientRect().left - left) / bw);
   el.onpointermove = (e) => {
     const r = rows[index(e)];
+    mark(r ? r.priority - 1 : null);
     tip.hidden = !r;
     if (!r) return;
     tip.innerHTML = `<b>0x${r.alias} · Priority ${r.priority}</b><div>Response ${ms(r.corrected_ns, 3)} ms</div><div>Deadline ${ms(r.deadline_ns, 3)} ms</div><span class="${late(r) ? 'neg' : 'pos'}">Slack ${signed(r.slack)} ms</span>`;
     tip.style.left = Math.min(innerWidth - tip.offsetWidth - 10, e.clientX + 12) + 'px';
     tip.style.top = Math.max(10, e.clientY - tip.offsetHeight - 10) + 'px';
   };
-  el.onpointerleave = () => (tip.hidden = true);
+  el.onpointerleave = () => {
+    mark(null);
+    tip.hidden = true;
+  };
   el.onclick = (e) => {
     const r = rows[index(e)];
     if (r) details(r);
@@ -305,13 +384,18 @@ function table() {
     .slice(start, end)
     .map(
       (r) =>
-        `<tr data-id="${r.priority - 1}"><td><button class="flat">0x${r.alias}</button></td><td>${r.priority}</td>${[r.deadline_ns, r.simulated_ns, r.original_ns, r.corrected_ns].map((n) => `<td title="${full(n)}">${ms(n, 3)}</td>`).join('')}<td class="${late(r) ? 'neg' : ''}">${signed(r.slack)}</td><td><span class="tag ${late(r) ? 'neg' : ''}">${late(r) ? 'Missed' : 'Met'}</span></td><td>${icon('right')}</td></tr>`,
+        `<tr data-id="${r.priority - 1}"><td><button class="flat">0x${r.alias}</button></td><td>${r.priority}</td>${[r.deadline_ns, r.simulated_ns, r.original_ns, r.corrected_ns].map((n) => `<td title="${full(n)}">${ms(n, 3)}</td>`).join('')}<td class="slack ${late(r) ? 'neg' : ''}">${signed(r.slack)}</td><td><span class="tag ${late(r) ? 'neg' : ''}">${late(r) ? 'Missed' : 'Met'}</span></td><td>${icon('right')}</td></tr>`,
     )
     .join('');
   $('#table').innerHTML = visible.length
     ? `<div class="scroll"><table><thead><tr>${head}<th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
  <div class="pager row"><small>${start + 1}–${end} of ${visible.length} messages</small><div class="actions"><button id="prev" aria-label="Previous page" ${page ? '' : 'disabled'}>${icon('left')}</button><button id="next" aria-label="Next page" ${end === visible.length ? 'disabled' : ''}>${icon('right')}</button></div></div>`
     : `<div class="empty">No messages match your filters.<button id="clear">Clear filters</button></div>`;
+  $('#table').onpointerover = (e) => {
+    const tr = e.target.closest('tr[data-id]');
+    mark(tr ? +tr.dataset.id : null);
+  };
+  $('#table').onpointerleave = () => mark(null);
   $('#table').onclick = (e) => {
     const b = e.target.closest('button'),
       row = e.target.closest('tr[data-id]');
@@ -340,8 +424,6 @@ function download(name, list) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-const bar = (n, total, risk = false) =>
-  `<div class="track"><i class="${risk ? 'red' : ''}" style="width:${(100 * n) / total}%"></i></div>`;
 function sensitivity() {
   const el = $('#sensitivity');
   const scenarios = data.experiments.sensitivity.filter((c) => c.rate === rate);
@@ -385,13 +467,16 @@ function profile(points) {
   const n = points.length,
     cap = Math.max(...counts, ...optimized, 1);
   const w = el.clientWidth,
-    h = 68;
-  const y = (value) => h - 5 - ((h - 15) * value) / cap;
+    h = 106;
+  const y = (value) => h - 6 - ((h - 18) * value) / cap;
   const path = (series) =>
     series.map((v, i) => (i ? 'H' + (i * w) / (n - 1) + 'V' + y(v) : 'M0 ' + y(v))).join('');
   el.innerHTML = `<svg width="100%" height="${h}" aria-label="Deadline miss counts across sampled loads">
+ ${[0, 0.5, 1].map((f) => `<path d="M0 ${y(f * cap)}h${w}" stroke="var(--gridline)" stroke-dasharray="3 4"/><text x="3" y="${y(f * cap) - 4}">${f * cap}</text>`).join('')}
+ <path d="${path(counts)} V${h - 6}H0Z" fill="var(--bad)" opacity="0.085"/>
  <path d="${path(counts)}" fill="none" stroke="var(--bad)" stroke-width="2"/>
  <path d="${path(optimized)}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+ <circle fill="var(--bad)" stroke="var(--surface)" stroke-width="2" cx="${(loadIndex * w) / (n - 1)}" cy="${y(counts[loadIndex])}" r="5"/>
  <path id="marker" stroke="var(--soft)" stroke-dasharray="3 2" d="M${(loadIndex * w) / (n - 1)} 0v${h}"/></svg>`;
 }
 
@@ -431,8 +516,22 @@ function lab() {
     $('#sweep').value = loadIndex;
     $('#sweep').setAttribute('aria-valuetext', fmt(p.load) + ' percent');
     $('#load').textContent = fmt(p.load) + '%';
+    const matrix = (name, field, total) => {
+      const squares = p[field].map(
+        (t, i) =>
+          `<i title="0x${messages[i].alias} · ${signed(p.deadlines[i] - t)} ms slack" class="${t > p.deadlines[i] ? 'failed' : ''}"></i>`,
+      );
+      return (
+        pair(name, total + ' / ' + entries.length) +
+        '<div class="matrix">' +
+        squares.join('') +
+        '</div>'
+      );
+    };
     $('#compare').innerHTML =
-      `<div class="summary">${pair('Alias order', before + ' / ' + entries.length)}${bar(before, entries.length, true)}${pair('Audsley order', after + ' / ' + entries.length)}${bar(after, entries.length)}</div><p class="hint">${before === after ? 'Both orders have the same miss count.' : Math.abs(before - after) + ' ' + (after < before ? 'fewer' : 'more') + ' misses with Audsley.'}</p>`;
+      matrix('Alias order', 'alias', before) +
+      matrix('Audsley order', 'optimized', after) +
+      `<p class="hint">${before === after ? 'Both orders have the same miss count.' : Math.abs(before - after) + ' ' + (after < before ? 'fewer' : 'more') + ' misses with Audsley.'} Each cell is one message, in alias order.</p>`;
     entries.sort((a, b) => a.deadline_ns - a.before_ns - (b.deadline_ns - b.before_ns));
     $('#changes').innerHTML =
       `<table><thead><tr><th>CAN ID</th><th>Old rank</th><th>New rank</th><th>Deadline</th><th>Before</th><th>After</th><th>Slack gained</th></tr></thead><tbody>${entries.map((r) => `<tr><td><code>${r.alias}</code></td><td>${r.rank}</td><td>${r.after_rank}</td><td>${ms(r.deadline_ns, 3)}</td><td class="${r.before_ns > r.deadline_ns ? 'neg' : ''}">${ms(r.before_ns, 3)}</td><td class="${r.after_ns > r.deadline_ns ? 'neg' : ''}">${ms(r.after_ns, 3)}</td><td>${signed(r.before_ns - r.after_ns)}</td></tr>`).join('')}</tbody></table>`;
@@ -440,6 +539,17 @@ function lab() {
   }
   sensitivity();
   redraw = () => profile(points);
+  $('#profile').onclick = (e) => {
+    const box = $('#profile').getBoundingClientRect();
+    loadIndex = Math.max(
+      0,
+      Math.min(
+        points.length - 1,
+        Math.round(((e.clientX - box.left) * (points.length - 1)) / box.width),
+      ),
+    );
+    update();
+  };
   $('#sweep').oninput = (e) => {
     loadIndex = +e.target.value;
     update();
@@ -570,8 +680,9 @@ function validation() {
     title('Validation', exportButton()) +
     `
  <div class="stats">${stat('tests', 'Property cases', fmt(props.distinct_sets, 0))}${stat('margin', 'Mutations caught', tests.filter(([, v]) => v).length, '/ ' + tests.length)}${stat('message', 'Random sets', fmt(sum('trials'), 0))}${stat('warn', 'Sets with false passes', sum('false_passes'))}</div>
- <div class="grid"><section class="panel pad validation"><h2>Sets exceeding the original prediction</h2><p class="hint">By bus utilization · ${fmt(bins[0].trials, 0)} trials per interval</p>
- ${bins.map((b) => pair(b.lower_exclusive + '–' + b.upper_inclusive + '%', b.optimistic + ' sets · ' + fmt(b.frequency_percent, 1) + '%') + bar(b.optimistic, b.trials)).join('')}</section>
+ <div class="grid"><section class="panel pad validation"><h2>Sets exceeding the original prediction</h2><p class="hint">Select a bus load interval to inspect its trials.</p>
+ <div class="intervals">${bins.map((b, i) => `<button data-bin="${i}"><small>${b.lower_exclusive}–${b.upper_inclusive}%</small><strong>${fmt(b.frequency_percent, 1)}%</strong></button>`).join('')}</div>
+ <div id="trials" aria-live="polite"></div></section>
  <section class="panel pad copy"><h2>First false pass</h2>
  <p class="hint">The original result passes. A later instance crosses the deadline in the independent simulation.</p>
  <div class="summary">${pair('Prediction', full(data.optimism.first_false_pass.original_ns))}${pair('Deadline', full(data.optimism.first_false_pass.messages[data.optimism.first_false_pass.target].deadline))}${pair('Observed', full(data.optimism.first_false_pass.observed_ns))}</div>
@@ -581,6 +692,21 @@ function validation() {
  <div class="scroll"><table><thead><tr><th>Mutation</th><th>Seed</th><th>Mutant</th><th>Observed</th><th>Corrected</th></tr></thead><tbody>
  ${tests.map(([name, m]) => `<tr><td>${name.replace(/([a-z])([A-Z])/g, '$1 $2')}</td><td>${m.seed}</td><td>${fmt(m.mutant_ns, 0)}</td><td>${fmt(m.observed_ns, 0)}</td><td>${fmt(m.corrected_ns, 0)}</td></tr>`).join('')}</tbody></table></div></section>
  <footer>The property test and the frequency sweep use different workloads. Passing the sampled cases does not prove the bound for every possible set.</footer>`;
+  const intervals = document.querySelectorAll('[data-bin]');
+  function inspectBin(i) {
+    intervals.forEach((button, j) => button.setAttribute('aria-pressed', i === j));
+    const b = bins[i];
+    // Aggregate counts only. Sorting by outcome avoids implying trial order.
+    const marks = Array.from({ length: b.trials }, (_, j) =>
+      j < b.false_passes ? 'false-pass' : j < b.optimistic ? 'optimistic' : '',
+    );
+    $('#trials').innerHTML =
+      `<div class="row"><b>${b.optimistic} of ${fmt(b.trials, 0)} underestimated</b><span class="neg">${b.false_passes} false passes</span></div>
+    <div class="trials" aria-hidden="true">${marks.map((c) => '<i class="' + c + '"></i>').join('')}</div>
+    <p class="hint">One square per set, grouped by outcome. Teal marks underestimates without a false pass. Red marks false passes.</p>`;
+  }
+  intervals.forEach((button, i) => (button.onclick = () => inspectBin(i)));
+  inspectBin(bins.length - 1);
   $('#jump').onclick = () => {
     runId = 1;
     step = 0;
@@ -604,8 +730,13 @@ function render() {
     icon('db') + (['overview', 'lab'].includes(view) ? 'ROAD ambient' : 'Test cases');
   if (view === 'fd') $('#source').innerHTML = icon('db') + 'Synthetic';
   $('#help').onclick = view === 'fd' ? fdHelp : showOverviewHelp;
+  document.body.dataset.view = view;
   document.title = views[view] + ' · CAN Timing';
   ({ overview, fd, lab, replay, tests: validation })[view]();
+  $('#vehicle')?.setAttribute(
+    'title',
+    'Illustrative vehicle · drag to rotate, double-click to reset',
+  );
   if ($('#rate'))
     $('#rate').onchange = (e) => {
       rate = +e.target.value;
@@ -614,6 +745,23 @@ function render() {
       render();
     };
 }
+function theme(light) {
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  $('#theme').innerHTML = icon(light ? 'moon' : 'sun');
+  $('#theme').title = light ? 'Dark theme' : 'Light theme';
+  if (redraw) redraw();
+}
+let initialLight = false;
+try {
+  initialLight = localStorage.getItem('canTimingTheme') === 'light';
+} catch {}
+theme(initialLight);
+$('#theme').onclick = () => {
+  theme(document.documentElement.dataset.theme !== 'light');
+  try {
+    localStorage.setItem('canTimingTheme', document.documentElement.dataset.theme);
+  } catch {}
+};
 window.onhashchange = () => {
   render();
   window.scrollTo(0, 0);

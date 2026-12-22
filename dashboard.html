@@ -1205,13 +1205,843 @@ input[type='range']:focus-visible {
     justify-content: center;
   }
 }
+
+/* Instrument surfaces, with the same signal and fault roles in both themes. */
+:root {
+  --ground: #0c1014;
+  --surface: #13191f;
+  --line: #263039;
+  --edge: #35414b;
+  --raised: #1c252d;
+  --accent: #51e5cd;
+  --bad: #ff8078;
+  --muted: #9caab5;
+  --soft: #c1ccd4;
+  --gridline: #32414a;
+  --tick: #52636c;
+  --track: #303b44;
+  --solid: #0a2625;
+  --good-fill: #17352f;
+  --bad-fill: #382326;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --ground: #f0f5f6;
+  --surface: #fff;
+  --raised: #e9f1f2;
+  --line: #dbe3e6;
+  --edge: #c7d4d9;
+  --ink: #101e25;
+  --soft: #384f5b;
+  --muted: #536773;
+  --accent: #007b70;
+  --bad: #c03939;
+  --gridline: #d9e2e3;
+  --tick: #98adb5;
+  --track: #dde7e9;
+  --solid: #fff;
+  --good-fill: #dcf4ef;
+  --bad-fill: #fff0ec;
+}
+body {
+  color-scheme: inherit;
+}
+header {
+  background: var(--surface);
+}
+.mast {
+  height: 64px;
+  gap: clamp(26px, 4vw, 62px);
+}
+.brand {
+  font-size: 20px;
+  letter-spacing: -0.8px;
+}
+.brand svg {
+  width: 36px;
+}
+nav a.on {
+  color: var(--accent);
+}
+nav a.on:after {
+  height: 2px;
+}
+nav a {
+  font-size: 14px;
+}
+#theme {
+  height: 34px;
+  width: 32px;
+  justify-content: center;
+}
+#theme svg,
+#help svg {
+  width: 18px;
+  height: 18px;
+}
+#source {
+  font-size: 12px;
+}
+.source {
+  gap: 12px;
+}
+.panel,
+.stats {
+  border-radius: 13px;
+}
+button.primary {
+  background: var(--accent);
+  color: var(--solid);
+  border-color: transparent;
+  font-weight: 640;
+}
+button.primary:enabled:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+button,
+.control {
+  border-radius: 8px;
+  transition:
+    background 0.14s,
+    color 0.14s,
+    border-color 0.14s;
+}
+.overview-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  position: relative;
+}
+.context {
+  position: relative;
+  z-index: 1;
+  padding: 23px 0 25px;
+}
+.context h1 {
+  font-size: 32px;
+  letter-spacing: -1.1px;
+  margin: 10px 0 6px;
+  font-weight: 620;
+}
+.context p {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.source-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.source-note i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--tick);
+}
+.source-note svg {
+  width: 15px;
+  height: 15px;
+}
+.context .tools {
+  margin-top: 20px;
+}
+.context .tools > * {
+  height: 38px;
+}
+#misses {
+  font-size: inherit;
+  font-weight: 580;
+  color: var(--ink);
+  display: inline;
+}
+#misses:hover {
+  text-decoration: underline;
+}
+#compareOrder {
+  font-size: 13px;
+  color: var(--accent);
+  margin-left: 9px;
+  white-space: nowrap;
+  font-weight: 530;
+}
+#compareOrder .icon {
+  width: 14px;
+  margin-left: 3px;
+  transition: transform 0.15s;
+}
+#compareOrder:hover .icon {
+  transform: translateX(3px);
+}
+.model {
+  height: clamp(220px, 16vw, 265px);
+  position: relative;
+  min-width: 0;
+}
+#vehicle {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 86%, transparent);
+}
+#vehicle:active {
+  cursor: grabbing;
+}
+#modelReset {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  font-size: 11px;
+  color: var(--muted);
+  gap: 5px;
+}
+#modelReset:hover {
+  color: var(--ink);
+}
+.instruments {
+  grid-template-columns: minmax(0, 2.1fr) minmax(302px, 1fr);
+}
+.grid.instruments > .panel:first-child {
+  grid-column: span 1;
+}
+.instruments .pad {
+  padding: 20px 24px;
+}
+.readings {
+  display: flex;
+  margin: 15px 0 4px;
+}
+.readings button {
+  height: auto;
+  display: block;
+  padding: 0 max(3vw, 26px);
+  background: none;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+}
+.readings button:last-child {
+  border: none;
+  padding-right: 0;
+}
+.readings button:first-child {
+  padding-left: 0;
+}
+.readings button:enabled:hover {
+  background: none;
+  border-color: var(--line);
+}
+.readings button:hover span {
+  color: var(--ink);
+}
+.readings span {
+  color: var(--muted);
+  font-weight: 440;
+  font-size: 12px;
+}
+.readings b {
+  display: block;
+  font-size: 25px;
+  letter-spacing: -0.8px;
+  line-height: 1.4;
+  font-weight: 550;
+}
+.readings small {
+  font-size: 13px;
+  color: var(--soft);
+}
+.instruments .plot {
+  height: 185px;
+}
+.chart .control {
+  height: 31px;
+}
+.chart-foot .legend {
+  margin: 0;
+}
+.chart-foot {
+  margin-top: 3px;
+}
+.chart-foot .flat {
+  font-size: 12px;
+}
+.chart-foot .flat:hover {
+  color: var(--accent);
+}
+.plot rect {
+  transition: opacity 0.15s;
+}
+.plot rect.focused,
+.plot rect[data-i]:hover {
+  stroke: var(--ink);
+  stroke-width: 1;
+  fill: var(--ink);
+}
+.plot svg:has(.focused) rect:not(.focused) {
+  opacity: 0.6;
+}
+tr.focused {
+  background: var(--raised);
+}
+.gauge .dial {
+  height: 222px;
+  width: 100%;
+  max-width: 325px;
+  margin: auto;
+}
+.dial .value {
+  bottom: 44px;
+}
+.dial .value b {
+  font-size: 35px;
+  font-weight: 540;
+  letter-spacing: -1.7px;
+}
+.gauge .summary {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding-top: 2px;
+}
+.gauge .summary .row:first-child span:before {
+  display: inline-block;
+  content: '';
+  background: var(--bad);
+  width: 3px;
+  height: 11px;
+  vertical-align: -1px;
+  margin-right: 8px;
+  transform: skew(-16deg);
+}
+#limiting {
+  font-family: var(--mono);
+  color: var(--ink);
+  gap: 3px;
+}
+#limiting:hover {
+  color: var(--accent);
+}
+.tag {
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: var(--good-fill);
+}
+.tag.neg {
+  background: var(--bad-fill);
+}
+.units {
+  border: none !important;
+  padding: 0 !important;
+}
+.units:before {
+  content: '· ';
+  margin-right: 4px;
+}
+td:first-child button {
+  color: var(--accent);
+}
+#tip {
+  background: var(--raised);
+  border-color: var(--edge);
+}
+dialog {
+  border-radius: 14px;
+}
+.track {
+  background: var(--track);
+}
+svg.timeline text.frame,
+.fd-timeline .fd-text {
+  fill: var(--solid);
+}
+[data-theme='light'] .fd-timeline g rect[fill^='url'] + text {
+  fill: #191919;
+}
+[data-theme='light'] .fd-timeline svg > rect,
+[data-theme='light'] .track {
+  fill: var(--track);
+}
+[data-theme='light'] .fault-buttons [aria-pressed='true'] {
+  background: var(--good-fill);
+}
+[data-theme='light'] svg [stroke='white'] {
+  stroke: var(--ink);
+}
+[data-theme='light'] .fd-timeline g.selected rect:first-child {
+  stroke: var(--ink);
+}
+[data-theme='light'] .timeline path:not([stroke='white']):not([stroke^='var']) {
+  stroke: var(--line);
+}
+@media (min-width: 1560px) {
+  .instruments .plot {
+    height: 215px;
+  }
+  .gauge .dial {
+    height: 244px;
+  }
+}
+@media (max-width: 1180px) {
+  .mast {
+    gap: 24px;
+  }
+  nav {
+    gap: 16px;
+  }
+  .instruments .pad {
+    padding: 18px;
+  }
+  .model {
+    height: 201px;
+  }
+  .readings button {
+    padding: 0 22px;
+  }
+  .context h1 {
+    font-size: 29px;
+  }
+}
+@media (max-width: 1020px) {
+  .overview-head {
+    grid-template-columns: 1.25fr 1fr;
+  }
+  .context .tools {
+    gap: 6px;
+  }
+  .model {
+    height: 180px;
+  }
+  .readings button {
+    padding: 0 15px;
+  }
+  .readings b {
+    font-size: 22px;
+  }
+  .instruments {
+    grid-template-columns: minmax(0, 1.8fr) minmax(245px, 1fr);
+    gap: 12px;
+  }
+  .gauge .dial {
+    height: 190px;
+  }
+  .gauge .value b {
+    font-size: 29px;
+  }
+  .dial .value {
+    bottom: 38px;
+  }
+  .chart-foot {
+    gap: 5px;
+  }
+  .chart-foot .legend {
+    gap: 8px;
+  }
+  .instruments .pad {
+    padding: 15px;
+  }
+  .readings span {
+    font-size: 12px;
+  }
+  #modelReset span {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .mast {
+    gap: 15px;
+  }
+  .source {
+    gap: 5px;
+  }
+  nav {
+    gap: 11px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  .context .tools > * {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .context h1 {
+    font-size: 26px;
+  }
+  .context p {
+    font-size: 12px;
+  }
+  .context .tools {
+    margin-top: 15px;
+  }
+  #compareOrder {
+    margin-left: 4px;
+    font-size: 12px;
+  }
+  .readings button {
+    padding: 0 10px;
+  }
+  .readings b {
+    font-size: 19px;
+  }
+  .chart-foot .flat {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .chart-foot .legend {
+    font-size: 11px;
+  }
+  .model {
+    height: 163px;
+  }
+  .gauge .dial {
+    height: 175px;
+  }
+  .dial .value {
+    bottom: 34px;
+  }
+  .instruments .plot {
+    height: 170px;
+  }
+  .context {
+    padding: 18px 0;
+  }
+  .source-note {
+    gap: 6px;
+  }
+}
+@media (max-width: 700px) {
+  .mast {
+    height: auto;
+    gap: 0;
+  }
+  nav a {
+    font-size: 12px;
+  }
+  nav {
+    gap: 10px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  .overview-head {
+    display: flex;
+    flex-direction: column;
+  }
+  .context {
+    width: 100%;
+    padding-bottom: 0;
+    display: contents;
+  }
+  .context h1 {
+    margin: 16px 0 2px;
+    align-self: flex-start;
+    font-size: 24px;
+  }
+  .context .source-note {
+    display: none;
+  }
+  .context p {
+    align-self: flex-start;
+  }
+  .context .tools {
+    order: 3;
+    margin: 2px 0 14px;
+  }
+  .context .tools > * {
+    height: 41px;
+  }
+  .model {
+    width: 100%;
+    height: clamp(122px, 40vw, 185px);
+  }
+  #modelReset {
+    bottom: 5px;
+    min-height: 32px;
+    width: 32px;
+    justify-content: center;
+  }
+  #modelReset span {
+    display: none;
+  }
+  .grid.instruments {
+    grid-template-columns: 1fr;
+  }
+  .readings {
+    justify-content: space-between;
+  }
+  .readings button {
+    border: none;
+    padding: 0;
+  }
+  .readings b {
+    font-size: 20px;
+  }
+  .readings span {
+    font-size: 11px;
+  }
+  .chart-foot {
+    flex-wrap: wrap;
+  }
+  .gauge .dial {
+    height: 198px;
+  }
+  .dial .value {
+    bottom: 37px;
+  }
+  .instruments .plot {
+    height: 158px;
+  }
+  .instruments .pad {
+    padding: 14px;
+  }
+  .chart .control {
+    height: 38px;
+  }
+  .units {
+    display: none;
+  }
+  #source {
+    font-size: 11px;
+  }
+}
+.fd-detail button#play {
+  width: auto;
+  padding: 0 13px;
+}
+.fd-timeline g.selected rect:first-child {
+  stroke: var(--ink);
+}
+.rate-comparison .row {
+  flex-wrap: wrap;
+}
+.variants {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+.variants button {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  text-align: left;
+  background: var(--ground);
+  padding: 13px 15px;
+  height: auto;
+  gap: 7px;
+}
+.variants button span:first-child,
+.meter-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--soft);
+  gap: 5px;
+}
+.variants button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--good-fill);
+}
+.variants button[aria-pressed='true'] span:first-child {
+  color: var(--accent);
+}
+.variants strong {
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.45px;
+}
+.variants small {
+  white-space: normal;
+}
+.meter {
+  display: block;
+  position: relative;
+  height: 7px;
+  background: var(--track);
+  margin: 5px 0;
+}
+.meter:before,
+.meter:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fraction);
+  background: var(--color);
+  height: 100%;
+}
+.meter:after {
+  width: 2px;
+  left: calc(var(--limit) - 1px);
+  top: -3px;
+  bottom: -3px;
+  height: auto;
+  background: var(--ink);
+}
+.compare-detail {
+  margin-bottom: 16px;
+}
+.compare-detail .meter {
+  margin: 9px 0 13px;
+}
+.meter-caption {
+  font-size: 13px;
+  margin-top: 11px;
+}
+.meter-caption b {
+  font-weight: 550;
+  color: var(--ink);
+}
+details summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 0;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(21, 1fr);
+  gap: 3px;
+  margin: 8px 0 16px;
+}
+.matrix i {
+  height: 9px;
+  background: var(--accent);
+  opacity: 0.48;
+  border-radius: 1px;
+}
+.matrix i.failed {
+  background: var(--bad);
+  opacity: 1;
+}
+.matrix i:hover {
+  opacity: 1;
+  outline: 1px solid var(--ink);
+}
+#profile {
+  cursor: crosshair;
+}
+#profile svg {
+  overflow: visible;
+}
+.lab .summary {
+  margin-top: 12px;
+}
+.lab .hint {
+  margin-top: 12px;
+}
+dialog {
+  width: min(508px, 94vw);
+  max-height: 88dvh;
+}
+@media (max-width: 870px) {
+  .variants {
+    gap: 6px;
+  }
+  .variants button {
+    padding: 10px 9px;
+  }
+  .variants strong {
+    font-size: 16px;
+  }
+  .variants button span:first-child {
+    font-size: 12px;
+  }
+  .matrix {
+    gap: 2px;
+  }
+}
+@media (max-width: 700px) {
+  .variants {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .variants button:first-child {
+    grid-column: span 2;
+  }
+  .variants button {
+    padding: 12px;
+  }
+  .variants button:first-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .variants button:first-child strong {
+    text-align: right;
+  }
+  .variants button:first-child .meter {
+    grid-column: span 2;
+  }
+  .variants button:first-child small:last-child {
+    grid-column: span 2;
+  }
+}
+.intervals {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 16px 0;
+}
+.intervals button {
+  padding: 8px 0;
+  height: auto;
+  display: grid;
+  gap: 4px;
+}
+.intervals small {
+  font-size: 11px;
+}
+.intervals button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+.trials {
+  display: grid;
+  grid-template-columns: repeat(50, 1fr);
+  gap: 2px;
+  margin: 12px 0;
+}
+.trials i {
+  background: var(--edge);
+  height: clamp(4px, 0.5vw, 8px);
+  border-radius: 1px;
+}
+.trials .optimistic {
+  background: var(--accent);
+}
+.trials .false-pass {
+  background: var(--bad);
+}
+#trials .row {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+@media (max-width: 1050px) {
+  .intervals {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 </style>
 </head>
 <body>
 <header><div class="wrap mast">
-<a href="#overview" class="brand"><svg viewBox="0 0 36 30" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M0 16h6l4-11 6 21 6-22 5 17 3-5h6"/></svg>CAN Timing</a>
+<a href="#overview" class="brand"><svg viewBox="0 0 36 30" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M0 17h6L12 4h6L8 26h6L24 4h6L20 26h6l5-11h5"/></svg>CAN Timing</a>
 <nav aria-label="Workspace"></nav>
-<div class="source"><span id="source"></span><button id="help" aria-label="Dataset and assumptions"></button></div>
+<div class="source"><span id="source"></span><button id="theme" class="flat" aria-label="Toggle color theme"></button><button id="help" aria-label="Dataset and assumptions"></button></div>
 </div></header>
 <main class="wrap" id="main"></main>
 <dialog aria-labelledby="dialogTitle"></dialog>
@@ -1230,6 +2060,12 @@ const views = {
   tests: 'Validation',
 };
 const paths = {
+  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
+  moon: 'M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z',
+  rotate: 'M7 7l-4 4 4 4M3 11c1-7 20-6 18 2-1 4-7 5-12 4',
+  expand: 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
+  check: 'M4 12l5 5L20 6',
+
   fd: 'M2 6h7l4 6-4 6H2l4-6zM14 6l5 6-5 6',
   overview: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   lab: 'M3 6h9m4 0h5M3 18h3m4 0h11M14 4v4M8 16v4M3 12h13m4 0h1M18 10v4',
@@ -1332,17 +2168,431 @@ const showOverviewHelp = () =>
  <h3>Jitter and rate</h3><p>The spread setting uses the difference between the 95th and 5th percentiles of arrival gaps. It is a stress test. Neither release jitter nor the physical bus rate can be read reliably from the log.</p>
  <h3>Evidence</h3><p>Bounds follow Davis et al. (2007). The independent simulator measures both event and enqueue latency. ROAD data by Bridges et al., ORNL, CC BY 4.0. Zenodo record 10462796. All calculations are stored locally.</p>`,
   );
+function comparison(r) {
+  const solution = data.priority.find((p) => p.rate === rate && p.jitter === jitter);
+  if (!solution.feasible)
+    return (
+      '<p class="hint">No feasible order for spread jitter. ' +
+      solution.impossible_alone.map((k) => '0x' + k).join(' and ') +
+      ' miss even on an otherwise idle bus.</p>'
+    );
+  const revised = solution.responses_ns[r.alias];
+  const cap = Math.max(r.deadline_ns, r.corrected_ns, revised);
+  const line = (label, t) => `<div class="meter-caption">${label}<b>${ms(t, 3)} ms</b></div>
+ <div class="meter" style="--fraction:${(100 * t) / cap}%;--limit:${(r.deadline_ns * 100) / cap}%;--color:var(--${t > r.deadline_ns ? 'bad' : 'accent'})"></div>`;
+  return `<section class="compare-detail"><h3>Corrected response vs deadline</h3>${line('Alias order · #' + r.priority, r.corrected_ns)}${line('Audsley · #' + (solution.order.indexOf(r.alias) + 1), revised)}<small>Vertical mark · ${ms(r.deadline_ns, 3)} ms deadline</small></section>`;
+}
 function details(r) {
   const m = messages[r.priority - 1];
   modal(
     'CAN ID 0x' + r.alias,
     `<p class="hint">${rate / 1000} kbit/s · ${jitter === 'zero' ? 'Zero jitter' : 'Spread jitter'} · Priority ${r.priority}</p>
  <h3 class="${late(r) ? 'neg' : 'pos'}">${late(r) ? 'Missed by' : 'Met with'} ${ms(Math.abs(r.slack), 3)} ms ${late(r) ? '' : 'to spare'}</h3>
- ${pair('Deadline', full(r.deadline_ns))}${pair('Simulated from event', full(r.simulated_ns))}${pair('Simulated from enqueue', full(r.queued_ns))}
+ ${comparison(r)}
+ <details open><summary>Exact timings</summary>${pair('Deadline', full(r.deadline_ns))}${pair('Simulated from event', full(r.simulated_ns))}${pair('Simulated from enqueue', full(r.queued_ns))}
  ${pair('Corrected bound', full(r.corrected_ns))}${pair('Original prediction', full(r.original_ns))}${pair('Bound − simulation', full(r.gap_ns))}
- <h3>Inference evidence</h3>${pair('Modeled stream', m.kind)}${pair('Records', fmt(m.records, 0))}${pair('Minimum gap', ms(m.min_ns, 3) + ' ms')}${pair('Median gap', ms(m.median_ns, 3) + ' ms')}${pair('P05 – P95', ms(m.p05_ns, 3) + ' – ' + ms(m.p95_ns, 3) + ' ms')}${pair('Release jitter setting', ms(m.jitter_ns[jitter], 3) + ' ms')}
+ </details><h3>Inference evidence</h3>${pair('Modeled stream', m.kind)}${pair('Records', fmt(m.records, 0))}${pair('Minimum gap', ms(m.min_ns, 3) + ' ms')}${pair('Median gap', ms(m.median_ns, 3) + ' ms')}${pair('P05 – P95', ms(m.p05_ns, 3) + ' – ' + ms(m.p95_ns, 3) + ' ms')}${pair('Release jitter setting', ms(m.jitter_ns[jitter], 3) + ' ms')}
  <p class="hint">${m.mixed_evidence ? 'Mixed timing evidence. ' : ''}The deadline uses the ${m.kind === 'periodic' ? 'median' : 'shortest usable'} arrival gap. The log contains no measured deadline.</p>`,
   );
+}
+// Illustrative coupe geometry in metres. The anonymized data has no ECU locations.
+let azimuth = 30,
+  elevation = 15;
+function vehicle(canvas) {
+  const { sin, cos, PI, sqrt, abs, max, min } = Math;
+  const c = canvas.getContext('2d');
+  const sample = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+  const clip = (n, l, h) => min(h, max(l, n));
+  // Longitudinal stations: position, half-track, shoulder, crown and crown width.
+  const profile = [
+    [-2.33, 0.68, 0.49, 0.54, 0.5],
+    [-2.23, 0.83, 0.59, 0.61, 0.58],
+    [-2.06, 0.935, 0.7, 0.66, 0.62],
+    [-1.82, 0.974, 0.8, 0.72, 0.65],
+    [-1.49, 0.99, 0.858, 0.77, 0.67],
+    [-1.22, 0.974, 0.848, 0.811, 0.69],
+    [-1, 0.945, 0.83, 0.845, 0.74],
+    [-0.88, 0.935, 0.822, 0.893, 0.738],
+    [-0.63, 0.92, 0.827, 1.038, 0.71],
+    [-0.34, 0.91, 0.835, 1.202, 0.654],
+    [-0.11, 0.91, 0.845, 1.296, 0.617],
+    [0.15, 0.919, 0.856, 1.333, 0.606],
+    [0.5, 0.948, 0.879, 1.33, 0.605],
+    [0.8, 0.982, 0.905, 1.282, 0.607],
+    [1.1, 1.008, 0.935, 1.182, 0.61],
+    [1.4, 1.018, 0.945, 1.053, 0.634],
+    [1.68, 1.015, 0.925, 0.963, 0.663],
+    [2, 0.995, 0.87, 0.91, 0.71],
+    [2.21, 0.925, 0.83, 0.903, 0.735],
+    [2.3, 0.799, 0.75, 0.81, 0.684],
+  ];
+  const wheels = [-1.45, 1.42];
+  function section(x) {
+    let i = 0;
+    while (i < profile.length - 2 && x > profile[i + 1][0]) i++;
+    let a = profile[i],
+      b = profile[i + 1],
+      p = profile[max(0, i - 1)],
+      q = profile[min(i + 2, profile.length - 1)];
+    const t = (x - a[0]) / (b[0] - a[0]);
+    const [_, w, h, z, r] = a.map(
+      (v, k) =>
+        v +
+        (b[k] - v) * t * t * (3 - 2 * t) +
+        t *
+          (1 - t) *
+          (b[0] - a[0]) *
+          (((1 - t) * (b[k] - p[k])) / (b[0] - p[0]) - (t * (q[k] - v)) / (q[0] - a[0])),
+    );
+    const d = min(...wheels.map((u) => abs(x - u)));
+    const floor = d < 0.422 ? 0.378 + sqrt(0.422 ** 2 - d * d) : 0.135;
+    return (u, s = 1) => {
+      let y, H;
+      if (u <= 1) {
+        y = u * r;
+        H = z - 0.042 * u * u;
+      } else if (u <= 2) {
+        let t = u - 1;
+        y = r + (w - r) * (0.15 * t + 0.85 * sin((t * PI) / 2));
+        H = (z - 0.042) * (1 - t) + h * t + 0.022 * sin(PI * t);
+      } else {
+        let t = u - 2;
+        y = w + 0.012 * sin(t * PI * 2) - 0.044 * t + 0.01 * t ** 6;
+        H = h * (1 - t) + floor * t;
+      }
+      return [x, s * y, H];
+    };
+  }
+  function paint() {
+    if (!canvas.isConnected) return;
+    const W = canvas.clientWidth,
+      H = canvas.clientHeight,
+      dpr = min(devicePixelRatio, 2.5);
+    if (!W || !H) return;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    const light = document.documentElement.dataset.theme === 'light';
+    const a = (azimuth * PI) / 180,
+      b = (elevation * PI) / 180;
+    const scale = min(W / 5.45, H / (1.65 + sin(b) * (1.9 * cos(a) + 3.2 * abs(sin(a)))));
+    const ink = light ? '4,103,109' : '97,236,215',
+      white = light ? '4,77,90' : '200,255,248';
+    const shell = light ? '224,246,244' : '12,36,39',
+      glass = light ? '185,222,221' : '7,21,26';
+    const rgba = (color, alpha) => 'rgba(' + color + ',' + alpha + ')';
+    const project = ([x, y, z]) => [
+      x * cos(a) + y * sin(a),
+      (0.68 - z) * cos(b) + (y * cos(a) - x * sin(a)) * sin(b),
+    ];
+    c.setTransform(dpr, 0, 0, dpr, canvas.width * 0.49, canvas.height * 0.49);
+    c.scale(scale, scale);
+    c.lineJoin = 'round';
+    function path(points, opacity = 0.4, width = 0.7, color = ink, fill = null) {
+      c.beginPath();
+      for (const p of points) c.lineTo(...project(p));
+      if (fill) {
+        c.closePath();
+        c.fillStyle = fill;
+        c.fill();
+      }
+      if (opacity) {
+        c.lineWidth = width / scale;
+        c.strokeStyle = rgba(color, opacity);
+        c.stroke();
+      }
+    }
+    function dot(p, r = 1, alpha = 0.8) {
+      c.beginPath();
+      c.arc(...project(p), r / scale, 0, PI * 2);
+      c.fillStyle = rgba(white, alpha);
+      c.fill();
+    }
+    // Project a datum grid on the same plane as the contact patches.
+    for (let i = -16; i <= 16; i++) {
+      path(
+        [
+          [i * 0.33, -6, 0],
+          [i * 0.33, 6, 0],
+        ],
+        0.105,
+        0.65,
+      );
+      path(
+        [
+          [-7, i * 0.33, 0],
+          [7, i * 0.33, 0],
+        ],
+        0.105,
+        0.65,
+      );
+    }
+    for (let i = -5; i <= 5; i++)
+      for (let j = -2; j <= 2; j++) dot([i * 0.66, j * 0.66, 0], 0.8, 0.36);
+    path(
+      [
+        [-2.3, -1, 0.01],
+        [2.25, -1, 0.01],
+        [2.25, 1, 0.01],
+        [-2.3, 1, 0.01],
+      ],
+      0.2,
+      0.8,
+      ink,
+      rgba(glass, 0.55),
+    );
+    function wheel(x, s) {
+      const f = (r, t, u = 0) => [x + r * cos(t), s * (0.955 + u), 0.373 + r * sin(t)];
+      const loop = (r, u, alpha, width = 0.65, color = ink, fill = null) =>
+        path(
+          sample(68, (t) => f(r, t * 2 * PI, u)),
+          alpha,
+          width,
+          color,
+          fill,
+        );
+      loop(0.369, -0.24, 0.35, 0.8, ink, rgba(glass, 0.94));
+      for (let i = 0; i < 54; i++) {
+        const t = (i / 27) * PI;
+        path([f(0.369, t, -0.24), f(0.371, t + 0.03, -0.105), f(0.358, t, 0)], 0.26, 0.65);
+      }
+      loop(0.362, 0, 0.67, 1, ink, rgba(glass, 0.98));
+      for (let r of [0.352, 0.34, 0.308, 0.25, 0.212, 0.187, 0.135, 0.086]) loop(r, 0, 0.48);
+      loop(0.29, 0.002, 0.91, 1.3, white);
+      loop(0.27, 0.002, 0.82, 0.75);
+      for (let i = 0; i < 10; i++) {
+        const t = (i / 5) * PI;
+        path(
+          [
+            f(0.067, t),
+            f(0.265, t + 0.17),
+            f(0.278, t + 0.26),
+            f(0.127, t + 0.16),
+            f(0.066, t + 0.35),
+          ],
+          0.83,
+          0.8,
+          ink,
+          rgba(ink, 0.15),
+        );
+        dot(f(0.169, t + 0.4), 0.8, 0.68);
+      }
+      loop(0.064, 0, 1, 1, white);
+      loop(0.037, 0, 0.95, 1);
+    }
+    for (const x of wheels) wheel(x, -1);
+    const X = sample(84, (t) => -2.33 + 4.63 * t);
+    const sections = X.map(section);
+    const longitudinal = (u, s, alpha, width = 1, color = ink) =>
+      path(
+        sections.map((f) => f(u, s)),
+        alpha,
+        width,
+        color,
+      );
+    function panel(s, lo, hi, tone, alpha) {
+      const arc = sample(20, (t) => lo + (hi - lo) * t);
+      const border = [
+        ...sections.map((f) => f(lo, s)),
+        ...arc.map((t) => sections.at(-1)(t, s)),
+        ...sections.map((f) => f(hi, s)).reverse(),
+        ...arc.map((t) => sections[0](t, s)).reverse(),
+      ];
+      path(border, 0.45, 0.7, ink, rgba(tone, alpha));
+      for (const u of sample(12, (t) => lo + t * (hi - lo))) longitudinal(u, s, 0.22, 0.62);
+      for (const [i, f] of sections.entries())
+        path(
+          arc.map((t) => f(t, s)),
+          i % 4 === 0 ? 0.43 : 0.25,
+          0.64,
+        );
+    }
+    panel(-1, 2, 3, glass, 0.62);
+    for (const s of [-1, 1]) {
+      panel(s, 0, 2, shell, 0.87);
+      for (const u of [0.94, 1, 1.17, 1.7, 1.91, 2]) longitudinal(u, s, 0.58, 0.8);
+      const edge = (x, u) => section(x)(u, s);
+      const line = (x1, x2, u1, u2, n = 25) =>
+        sample(n, (t) => edge(x1 + (x2 - x1) * t, u1 + (u2 - u1) * t));
+      const side = [
+        ...line(-0.825, -0.09, 1.74, 1.105),
+        ...line(-0.09, 0.66, 1.105, 1.105),
+        ...line(0.66, 1.34, 1.105, 1.63),
+        ...line(1.34, -0.825, 1.63, 1.74),
+      ];
+      path(side, 0.85, 1, ink, rgba(glass, 0.85));
+      path(line(0.46, 0.58, 1.12, 1.66), 0.93, 2.5);
+      path(line(0.51, 0.63, 1.12, 1.66), 0.92, 0.65);
+      for (const [l, r] of [
+        [-0.91, -0.12],
+        [0.74, 1.71],
+      ]) {
+        const cross = (x) => sample(15, (u) => edge(x, u * 0.987));
+        path(
+          [...cross(l), ...line(l, r, 0.987, 0.987), ...cross(r).reverse(), edge(l, 0)],
+          0.82,
+          1,
+          ink,
+          rgba(glass, 0.78),
+        );
+        for (const u of [0.14, 0.28, 0.42, 0.56, 0.7, 0.84]) path(line(l, r, u, u), 0.21, 0.55);
+        for (let i = 1; i < 11; i++) path(cross(l + ((r - l) * i) / 11), 0.28, 0.6);
+      }
+      for (const x of [-0.9, -0.12, 0.73, 1.71])
+        path(
+          sample(25, (t) => edge(x, t * 1.06)),
+          0.94,
+          1,
+          white,
+        );
+      path(line(-2.24, -0.93, 0.63, 0.93), 0.84, 1, white);
+      path(line(-2.19, -1, 0.59, 0.84), 0.7, 0.7);
+      longitudinal(2, s, 0.91, 1.15, white);
+    }
+    for (const x of wheels) wheel(x, 1);
+    panel(1, 2, 3, shell, 0.86);
+    longitudinal(2.2, 1, 0.96, 1.1, white);
+    longitudinal(2.82, 1, 0.89, 1);
+    longitudinal(3, 1, 0.87, 1, white);
+    for (const x of wheels) {
+      for (const r of [0.419, 0.445])
+        path(
+          sample(54, (t) => [x + r * cos(t * PI), 0.985, 0.378 + r * sin(t * PI)]),
+          0.97,
+          1.1,
+        );
+    }
+    const side = (x, u) => section(x)(u, 1);
+    path(
+      [
+        side(-0.83, 1.73),
+        side(-0.866, 2.28),
+        side(-0.799, 2.8),
+        side(0.29, 2.8),
+        side(0.65, 2.64),
+        side(0.77, 2.26),
+        side(0.69, 1.66),
+      ],
+      0.86,
+      1,
+    );
+    path([side(0.4, 2.09), side(0.59, 2.09)], 1, 2, white);
+    path(
+      [side(-0.92, 2.88), side(0.95, 2.88), side(1, 2.64), side(0.18, 2.8)],
+      0.83,
+      1,
+      ink,
+      rgba(ink, 0.19),
+    );
+    path(
+      [
+        side(-0.63, 1.7),
+        [-0.59, 1.106, 0.93],
+        [-0.675, 1.118, 0.989],
+        [-0.766, 1.032, 0.99],
+        [-0.75, 0.963, 0.951],
+        side(-0.63, 1.7),
+      ],
+      1,
+      1,
+      white,
+      rgba(shell, 1),
+    );
+    // Front valance, intake fins and running lights.
+    for (const s of [-1, 1]) {
+      const nose = (y, z) => [-2.338 + 0.16 * y ** 4, s * y, z];
+      const row = (w, z) => sample(23, (t) => nose(t * w, z + 0.04 * t * t));
+      path(
+        [...row(0.74, 0.536), nose(0.792, 0.17), ...row(0.77, 0.127).reverse()],
+        0.75,
+        0.85,
+        ink,
+        rgba(glass, 0.95),
+      );
+      for (let i = 0; i < 9; i++) path(row(0.745, 0.14 + i * 0.045), 0.41, 0.7);
+      path(
+        [nose(0.01, 0.19), nose(0.435, 0.185), nose(0.31, 0.393), nose(0.01, 0.4)],
+        0.9,
+        1,
+        ink,
+        rgba(glass, 1),
+      );
+      for (let i = 1; i < 11; i++) path([nose(0.039 * i, 0.2), nose(0.028 * i, 0.39)], 0.64, 0.6);
+      path(
+        [nose(0.49, 0.207), nose(0.73, 0.212), nose(0.74, 0.434), nose(0.38, 0.432)],
+        0.91,
+        0.95,
+        ink,
+        rgba(shell, 1),
+      );
+      for (const z of [0.26, 0.32, 0.38]) path([nose(0.49, z), nose(0.714, z + 0.015)], 0.79, 0.86);
+      path(
+        [
+          nose(0.32, 0.5),
+          nose(0.688, 0.548),
+          [-2.096, 0.899 * s, 0.675],
+          [-2.207, 0.713 * s, 0.615],
+          nose(0.32, 0.5),
+        ],
+        1,
+        1,
+        white,
+        rgba(ink, 0.39),
+      );
+      path([nose(0.35, 0.51), nose(0.674, 0.549), [-2.096, 0.899 * s, 0.675]], 1, 2.2, white);
+      path(row(0.79, 0.12), 1, 1.3, white);
+      path(
+        [
+          [2.098, s * 0.966, 0.775],
+          [2.247, s * 0.856, 0.775],
+        ],
+        0.96,
+        2,
+        white,
+      );
+    }
+  }
+  let drag = null;
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    drag = [e.clientX, e.clientY, azimuth, elevation];
+  };
+  canvas.onpointermove = (e) => {
+    if (!drag) return;
+    azimuth = clip(drag[2] - (e.clientX - drag[0]) * 0.24, 1, 62);
+    elevation = clip(drag[3] + (e.clientY - drag[1]) * 0.22, 5, 44);
+    paint();
+  };
+  canvas.onlostpointercapture = () => (drag = null);
+  canvas.ondblclick = () => {
+    azimuth = 30;
+    elevation = 15;
+    paint();
+  };
+  canvas.onkeydown = (e) => {
+    if (e.key === 'Home') canvas.ondblclick();
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    azimuth = clip(azimuth + (e.key === 'ArrowLeft' ? 4 : e.key === 'ArrowRight' ? -4 : 0), 1, 62);
+    elevation = clip(elevation + (e.key === 'ArrowUp' ? 4 : e.key === 'ArrowDown' ? -4 : 0), 5, 44);
+    paint();
+  };
+  paint();
+  return paint;
+}
+
+let highlighted = null;
+function mark(index) {
+  if (highlighted !== null) {
+    document
+      .querySelectorAll('#plot [data-i="' + highlighted + '"], tr[data-id="' + highlighted + '"]')
+      .forEach((el) => el.classList.remove('focused'));
+  }
+  highlighted = index;
+  if (index !== null) {
+    document
+      .querySelectorAll('#plot [data-i="' + index + '"], tr[data-id="' + index + '"]')
+      .forEach((el) => el.classList.add('focused'));
+  }
 }
 function overview() {
   const s = scenario();
@@ -1355,37 +2605,57 @@ function overview() {
   const misses = rows.filter(late).length,
     worst = Math.min(...rows.map((r) => r.slack));
   const peak = Math.max(...rows.map((r) => r.corrected_ns));
-  $('#main').innerHTML =
-    title(
-      'Timing overview',
-      rateSelect() +
-        choices(
-          'jitter',
-          'Jitter',
-          { zero: 'Zero', spread: 'Spread' },
-          jitter,
-          '<span>Jitter</span>',
-        ) +
-        exportButton(),
-    ) +
-    `
- <div class="stats">
- ${stat('message', 'Messages', rows.length)}${stat('warn', 'Deadline misses', misses, '/ ' + rows.length)}
- ${stat('time', 'Peak response', ms(peak), 'ms')}${stat('margin', 'Worst slack', signed(worst), 'ms', worst < 0 ? 'neg' : '')}
- </div>
- <div class="grid">
+  const critical = rows.find((r) => r.slack === worst);
+  const repair = data.priority.find((p) => p.rate === rate && p.jitter === jitter);
+  $('#main').innerHTML = `
+  <section class="overview-head">
+    <div class="context">
+      <div class="source-note">${icon('db')} ROAD ambient <i></i> ${Object.keys(data.message_set.captures).length} captures <i></i> Classical CAN</div>
+      <h1>Timing overview</h1>
+      <p><button class="flat" id="misses">${misses} of ${rows.length} messages</button> exceed their deadlines. <a id="compareOrder" href="#lab">${repair.feasible ? 'Compare priorities' : 'Explore zero jitter'} ${icon('arrow')}</a></p>
+      <div class="tools">${rateSelect()}${choices('jitter', 'Jitter', { zero: 'Zero', spread: 'Spread' }, jitter, '<span>Jitter</span>')}${exportButton()}</div>
+    </div>
+    <div class="model">
+      <canvas id="vehicle" tabindex="0" aria-label="Illustrative car. Drag or use arrow keys to rotate, Home to reset."></canvas>
+      <button class="flat" id="modelReset" title="Reset car view">${icon('rotate')}<span>Drag to rotate</span></button>
+    </div>
+  </section>
+ <div class="grid instruments">
  <section class="panel chart pad"><div class="row"><h2>Response by priority</h2>${choices('metric', 'Chart metric', { time: jitter === 'zero' ? 'Time (ms)' : 'Log ms', ratio: jitter === 'zero' ? 'Deadline (%)' : 'Log deadline %' }, metric)}</div>
- ${legend('Within deadline', 'Missed deadline')}<div class="plot" id="plot" role="group" aria-label="Corrected response bounds by priority"></div></section>
+ <div class="readings">
+   <button id="showMisses"><span>Deadline misses</span><b>${misses}<small> / ${rows.length}</small></b></button>
+   <button id="showPeak"><span>Peak response</span><b>${ms(peak)}<small> ms</small></b></button>
+   <button id="showWorst"><span>Worst slack</span><b class="neg">${signed(worst)}<small> ms</small></b></button>
+ </div>
+ <div class="plot" id="plot" role="group" aria-label="Corrected response bounds by priority"></div>
+ <div class="row chart-foot">${legend('Within deadline', 'Missed deadline')}<button class="flat" id="jumpWorst">Inspect 0x${critical.alias} ${icon('arrow')}</button></div></section>
  <section class="panel pad gauge"><div class="row"><h2>Bus utilization</h2><button id="loadHelp" class="flat" aria-label="Explain bus load">${icon('info')}</button></div>
- <div class="dial">${dial(s.utilization_percent)}<div class="value"><b>${fmt(s.utilization_percent)}%</b><small>Modeled load</small></div></div>
- <div class="summary">${pair('First deadline miss', fmt(s.breakdown.corrected.first_miss_percent, jitter === 'zero' ? 2 : 4) + '%')}${pair('Limiting message', '0x' + s.breakdown.corrected.alias)}</div>
+ <div class="dial">${dial(s.utilization_percent, s.breakdown.corrected.first_miss_percent)}<div class="value"><b>${fmt(s.utilization_percent)}%</b><small>Modeled load</small></div></div>
+ <div class="summary">${pair('First deadline miss', fmt(s.breakdown.corrected.first_miss_percent, jitter === 'zero' ? 2 : 4) + '%')}${pair('Limiting message', '<button class="flat" id="limiting">0x' + s.breakdown.corrected.alias + icon('right') + '</button>')}</div>
  </section></div>
  <section class="panel">
- <div class="row table-top"><div class="label"><h2>Message analysis</h2><small id="count"></small></div>
+ <div class="row table-top"><div class="label"><h2>Message analysis</h2><small id="count"></small><small class="units">ms</small></div>
  <div class="filters"><label class="control">${icon('search')}<input id="search" type="search" maxlength="12" placeholder="Search CAN ID" aria-label="Search CAN ID"></label>
  ${choices('status', 'Deadline status', { all: 'All statuses', miss: 'Missed', met: 'Met' }, filter, icon('filter'))}</div></div>
  <div id="table"></div></section>
  <footer>ROAD ambient reconstruction · ${Object.keys(data.message_set.captures).length} captures · Synthetic priority order · Times in milliseconds. Select a message for exact nanosecond values.</footer>`;
+  const drawModel = vehicle($('#vehicle'));
+  $('#modelReset').onclick = () => $('#vehicle').ondblclick();
+  $('#misses').onclick = $('#showMisses').onclick = () => {
+    filter = 'miss';
+    query = '';
+    page = 0;
+    $('#status').value = filter;
+    $('#search').value = '';
+    table();
+    $('.table-top').scrollIntoView({ block: 'start' });
+  };
+  $('#compareOrder').onclick = () => {
+    loadIndex = -1;
+  };
+  $('#showWorst').onclick = $('#jumpWorst').onclick = () => details(critical);
+  $('#showPeak').onclick = () => details(rows.find((r) => r.corrected_ns === peak));
+  $('#limiting').onclick = () => details(rows.find((r) => r.alias === s.breakdown.corrected.alias));
   $('#loadHelp').onclick = () =>
     modal(
       'Bus utilization',
@@ -1434,16 +2704,35 @@ function overview() {
         gap_ns: r.gap_ns,
       })),
     );
-  redraw = plot;
+  redraw = () => {
+    plot();
+    drawModel();
+  };
   plot();
   table();
 }
-function dial(load) {
-  const ticks = Array.from({ length: 100 }, (_, i) => {
-    const a = ((-117 + (234 * i) / 99) * Math.PI) / 180;
-    return `<line x1="${150 + 105 * Math.sin(a)}" y1="${130 - 105 * Math.cos(a)}" x2="${150 + 126 * Math.sin(a)}" y2="${130 - 126 * Math.cos(a)}" stroke="${i < Math.round(load) ? 'var(--accent)' : '#353a40'}" stroke-width="2.75"/>`;
+function dial(load, limit) {
+  const point = (v, r) => {
+    const a = ((-120 + 2.4 * v) * Math.PI) / 180;
+    return [160 + r * Math.sin(a), 146 - r * Math.cos(a)];
+  };
+  const segment = (from, to, r) =>
+    `M${point(from, r)} A${r} ${r} 0 ${to - from > 75 ? 1 : 0} 1 ${point(to, r)}`;
+  const ticks = Array.from({ length: 101 }, (_, i) => {
+    const a = point(i, i % 5 ? 110 : 105),
+      b = point(i, 119);
+    return `<path d="M${a}L${b}" stroke="${i <= load ? 'var(--accent)' : 'var(--tick)'}" stroke-width="${i % 5 ? 1.4 : 2}"/>`;
   });
-  return `<svg viewBox="0 0 300 208" aria-hidden="true">${ticks.join('')}<text x="47" y="207" text-anchor="middle">0%</text><text x="253" y="207" text-anchor="middle">100%</text></svg>`;
+  const labels = [0, 25, 50, 75, 100].map((v) => {
+    const [x, y] = point(v, 151);
+    return `<text x="${x}" y="${y + (v === 50 ? 9 : 3)}" text-anchor="middle">${v}%</text>`;
+  });
+  return `<svg viewBox="0 -8 320 245" aria-hidden="true">
+ <g fill="none" stroke-width="8" stroke-linecap="round"><path d="${segment(0, 100, 130)}" stroke="var(--track)"/><path d="${segment(0, load, 130)}" stroke="var(--accent)"/></g>
+ ${ticks.join('')}${labels.join('')}
+ <path d="M${point(limit, 100)}L${point(limit, 138)}" stroke="var(--bad)" stroke-width="2.7"/>
+ <circle cx="${point(load, 130)[0]}" cy="${point(load, 130)[1]}" r="5" stroke="var(--accent)" stroke-width="2" fill="var(--surface)"/>
+ </svg>`;
 }
 function plot() {
   const el = $('#plot'),
@@ -1467,7 +2756,7 @@ function plot() {
   const ticks = Array.from({ length: log ? 1 + Math.floor((hi - lo) / stride) : 5 }, (_, i) => {
     let v = log ? 10 ** (hi - i * stride) : delta * i,
       t = v >= 1000 ? Number((v / 1000).toFixed(2)) + 'k' : Number(v.toFixed(4));
-    return `<path d="M${left} ${y(v)}H${w - 8}" stroke="#36393e" stroke-dasharray="3 4"/><text x="${left - 9}" y="${y(v) + 4}" text-anchor="end">${t}</text>`;
+    return `<path d="M${left} ${y(v)}H${w - 8}" stroke="var(--gridline)" stroke-dasharray="3 4"/><text x="${left - 9}" y="${y(v) + 4}" text-anchor="end">${t}</text>`;
   });
   const bars = rows.map(
     (r, i) =>
@@ -1480,13 +2769,17 @@ function plot() {
   const index = (e) => Math.floor((e.clientX - el.getBoundingClientRect().left - left) / bw);
   el.onpointermove = (e) => {
     const r = rows[index(e)];
+    mark(r ? r.priority - 1 : null);
     tip.hidden = !r;
     if (!r) return;
     tip.innerHTML = `<b>0x${r.alias} · Priority ${r.priority}</b><div>Response ${ms(r.corrected_ns, 3)} ms</div><div>Deadline ${ms(r.deadline_ns, 3)} ms</div><span class="${late(r) ? 'neg' : 'pos'}">Slack ${signed(r.slack)} ms</span>`;
     tip.style.left = Math.min(innerWidth - tip.offsetWidth - 10, e.clientX + 12) + 'px';
     tip.style.top = Math.max(10, e.clientY - tip.offsetHeight - 10) + 'px';
   };
-  el.onpointerleave = () => (tip.hidden = true);
+  el.onpointerleave = () => {
+    mark(null);
+    tip.hidden = true;
+  };
   el.onclick = (e) => {
     const r = rows[index(e)];
     if (r) details(r);
@@ -1525,13 +2818,18 @@ function table() {
     .slice(start, end)
     .map(
       (r) =>
-        `<tr data-id="${r.priority - 1}"><td><button class="flat">0x${r.alias}</button></td><td>${r.priority}</td>${[r.deadline_ns, r.simulated_ns, r.original_ns, r.corrected_ns].map((n) => `<td title="${full(n)}">${ms(n, 3)}</td>`).join('')}<td class="${late(r) ? 'neg' : ''}">${signed(r.slack)}</td><td><span class="tag ${late(r) ? 'neg' : ''}">${late(r) ? 'Missed' : 'Met'}</span></td><td>${icon('right')}</td></tr>`,
+        `<tr data-id="${r.priority - 1}"><td><button class="flat">0x${r.alias}</button></td><td>${r.priority}</td>${[r.deadline_ns, r.simulated_ns, r.original_ns, r.corrected_ns].map((n) => `<td title="${full(n)}">${ms(n, 3)}</td>`).join('')}<td class="slack ${late(r) ? 'neg' : ''}">${signed(r.slack)}</td><td><span class="tag ${late(r) ? 'neg' : ''}">${late(r) ? 'Missed' : 'Met'}</span></td><td>${icon('right')}</td></tr>`,
     )
     .join('');
   $('#table').innerHTML = visible.length
     ? `<div class="scroll"><table><thead><tr>${head}<th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
  <div class="pager row"><small>${start + 1}–${end} of ${visible.length} messages</small><div class="actions"><button id="prev" aria-label="Previous page" ${page ? '' : 'disabled'}>${icon('left')}</button><button id="next" aria-label="Next page" ${end === visible.length ? 'disabled' : ''}>${icon('right')}</button></div></div>`
     : `<div class="empty">No messages match your filters.<button id="clear">Clear filters</button></div>`;
+  $('#table').onpointerover = (e) => {
+    const tr = e.target.closest('tr[data-id]');
+    mark(tr ? +tr.dataset.id : null);
+  };
+  $('#table').onpointerleave = () => mark(null);
   $('#table').onclick = (e) => {
     const b = e.target.closest('button'),
       row = e.target.closest('tr[data-id]');
@@ -1560,8 +2858,6 @@ function download(name, list) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-const bar = (n, total, risk = false) =>
-  `<div class="track"><i class="${risk ? 'red' : ''}" style="width:${(100 * n) / total}%"></i></div>`;
 function sensitivity() {
   const el = $('#sensitivity');
   const scenarios = data.experiments.sensitivity.filter((c) => c.rate === rate);
@@ -1605,13 +2901,16 @@ function profile(points) {
   const n = points.length,
     cap = Math.max(...counts, ...optimized, 1);
   const w = el.clientWidth,
-    h = 68;
-  const y = (value) => h - 5 - ((h - 15) * value) / cap;
+    h = 106;
+  const y = (value) => h - 6 - ((h - 18) * value) / cap;
   const path = (series) =>
     series.map((v, i) => (i ? 'H' + (i * w) / (n - 1) + 'V' + y(v) : 'M0 ' + y(v))).join('');
   el.innerHTML = `<svg width="100%" height="${h}" aria-label="Deadline miss counts across sampled loads">
+ ${[0, 0.5, 1].map((f) => `<path d="M0 ${y(f * cap)}h${w}" stroke="var(--gridline)" stroke-dasharray="3 4"/><text x="3" y="${y(f * cap) - 4}">${f * cap}</text>`).join('')}
+ <path d="${path(counts)} V${h - 6}H0Z" fill="var(--bad)" opacity="0.085"/>
  <path d="${path(counts)}" fill="none" stroke="var(--bad)" stroke-width="2"/>
  <path d="${path(optimized)}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+ <circle fill="var(--bad)" stroke="var(--surface)" stroke-width="2" cx="${(loadIndex * w) / (n - 1)}" cy="${y(counts[loadIndex])}" r="5"/>
  <path id="marker" stroke="var(--soft)" stroke-dasharray="3 2" d="M${(loadIndex * w) / (n - 1)} 0v${h}"/></svg>`;
 }
 
@@ -1651,8 +2950,22 @@ function lab() {
     $('#sweep').value = loadIndex;
     $('#sweep').setAttribute('aria-valuetext', fmt(p.load) + ' percent');
     $('#load').textContent = fmt(p.load) + '%';
+    const matrix = (name, field, total) => {
+      const squares = p[field].map(
+        (t, i) =>
+          `<i title="0x${messages[i].alias} · ${signed(p.deadlines[i] - t)} ms slack" class="${t > p.deadlines[i] ? 'failed' : ''}"></i>`,
+      );
+      return (
+        pair(name, total + ' / ' + entries.length) +
+        '<div class="matrix">' +
+        squares.join('') +
+        '</div>'
+      );
+    };
     $('#compare').innerHTML =
-      `<div class="summary">${pair('Alias order', before + ' / ' + entries.length)}${bar(before, entries.length, true)}${pair('Audsley order', after + ' / ' + entries.length)}${bar(after, entries.length)}</div><p class="hint">${before === after ? 'Both orders have the same miss count.' : Math.abs(before - after) + ' ' + (after < before ? 'fewer' : 'more') + ' misses with Audsley.'}</p>`;
+      matrix('Alias order', 'alias', before) +
+      matrix('Audsley order', 'optimized', after) +
+      `<p class="hint">${before === after ? 'Both orders have the same miss count.' : Math.abs(before - after) + ' ' + (after < before ? 'fewer' : 'more') + ' misses with Audsley.'} Each cell is one message, in alias order.</p>`;
     entries.sort((a, b) => a.deadline_ns - a.before_ns - (b.deadline_ns - b.before_ns));
     $('#changes').innerHTML =
       `<table><thead><tr><th>CAN ID</th><th>Old rank</th><th>New rank</th><th>Deadline</th><th>Before</th><th>After</th><th>Slack gained</th></tr></thead><tbody>${entries.map((r) => `<tr><td><code>${r.alias}</code></td><td>${r.rank}</td><td>${r.after_rank}</td><td>${ms(r.deadline_ns, 3)}</td><td class="${r.before_ns > r.deadline_ns ? 'neg' : ''}">${ms(r.before_ns, 3)}</td><td class="${r.after_ns > r.deadline_ns ? 'neg' : ''}">${ms(r.after_ns, 3)}</td><td>${signed(r.before_ns - r.after_ns)}</td></tr>`).join('')}</tbody></table>`;
@@ -1660,6 +2973,17 @@ function lab() {
   }
   sensitivity();
   redraw = () => profile(points);
+  $('#profile').onclick = (e) => {
+    const box = $('#profile').getBoundingClientRect();
+    loadIndex = Math.max(
+      0,
+      Math.min(
+        points.length - 1,
+        Math.round(((e.clientX - box.left) * (points.length - 1)) / box.width),
+      ),
+    );
+    update();
+  };
   $('#sweep').oninput = (e) => {
     loadIndex = +e.target.value;
     update();
@@ -1790,8 +3114,9 @@ function validation() {
     title('Validation', exportButton()) +
     `
  <div class="stats">${stat('tests', 'Property cases', fmt(props.distinct_sets, 0))}${stat('margin', 'Mutations caught', tests.filter(([, v]) => v).length, '/ ' + tests.length)}${stat('message', 'Random sets', fmt(sum('trials'), 0))}${stat('warn', 'Sets with false passes', sum('false_passes'))}</div>
- <div class="grid"><section class="panel pad validation"><h2>Sets exceeding the original prediction</h2><p class="hint">By bus utilization · ${fmt(bins[0].trials, 0)} trials per interval</p>
- ${bins.map((b) => pair(b.lower_exclusive + '–' + b.upper_inclusive + '%', b.optimistic + ' sets · ' + fmt(b.frequency_percent, 1) + '%') + bar(b.optimistic, b.trials)).join('')}</section>
+ <div class="grid"><section class="panel pad validation"><h2>Sets exceeding the original prediction</h2><p class="hint">Select a bus load interval to inspect its trials.</p>
+ <div class="intervals">${bins.map((b, i) => `<button data-bin="${i}"><small>${b.lower_exclusive}–${b.upper_inclusive}%</small><strong>${fmt(b.frequency_percent, 1)}%</strong></button>`).join('')}</div>
+ <div id="trials" aria-live="polite"></div></section>
  <section class="panel pad copy"><h2>First false pass</h2>
  <p class="hint">The original result passes. A later instance crosses the deadline in the independent simulation.</p>
  <div class="summary">${pair('Prediction', full(data.optimism.first_false_pass.original_ns))}${pair('Deadline', full(data.optimism.first_false_pass.messages[data.optimism.first_false_pass.target].deadline))}${pair('Observed', full(data.optimism.first_false_pass.observed_ns))}</div>
@@ -1801,6 +3126,21 @@ function validation() {
  <div class="scroll"><table><thead><tr><th>Mutation</th><th>Seed</th><th>Mutant</th><th>Observed</th><th>Corrected</th></tr></thead><tbody>
  ${tests.map(([name, m]) => `<tr><td>${name.replace(/([a-z])([A-Z])/g, '$1 $2')}</td><td>${m.seed}</td><td>${fmt(m.mutant_ns, 0)}</td><td>${fmt(m.observed_ns, 0)}</td><td>${fmt(m.corrected_ns, 0)}</td></tr>`).join('')}</tbody></table></div></section>
  <footer>The property test and the frequency sweep use different workloads. Passing the sampled cases does not prove the bound for every possible set.</footer>`;
+  const intervals = document.querySelectorAll('[data-bin]');
+  function inspectBin(i) {
+    intervals.forEach((button, j) => button.setAttribute('aria-pressed', i === j));
+    const b = bins[i];
+    // Aggregate counts only. Sorting by outcome avoids implying trial order.
+    const marks = Array.from({ length: b.trials }, (_, j) =>
+      j < b.false_passes ? 'false-pass' : j < b.optimistic ? 'optimistic' : '',
+    );
+    $('#trials').innerHTML =
+      `<div class="row"><b>${b.optimistic} of ${fmt(b.trials, 0)} underestimated</b><span class="neg">${b.false_passes} false passes</span></div>
+    <div class="trials" aria-hidden="true">${marks.map((c) => '<i class="' + c + '"></i>').join('')}</div>
+    <p class="hint">One square per set, grouped by outcome. Teal marks underestimates without a false pass. Red marks false passes.</p>`;
+  }
+  intervals.forEach((button, i) => (button.onclick = () => inspectBin(i)));
+  inspectBin(bins.length - 1);
   $('#jump').onclick = () => {
     runId = 1;
     step = 0;
@@ -1876,6 +3216,7 @@ function fd() {
   fdUpdate();
 }
 function fdUpdate() {
+  stop();
   const d = data.fd,
     { nominal, dataRate, width, length, target, faults } = setup;
   const c = d.cases[[nominal, dataRate, width, length].join('-')];
@@ -1912,6 +3253,26 @@ function fdUpdate() {
   const lost = faults * (c.costs[target].nominal_ns + c.costs[target].data_ns + c.recovery_ns);
   const misses = completed.filter((x) => x.outcome === 'Late').length;
   const peak = (run, i) => Math.max(...run.filter((x) => x.i === i).map((x) => x.end - x.release));
+  // Compare the same first instance under identical injected faults.
+  const options = d.data_rates.map((bps) => {
+    const variant = d.cases[[nominal, bps, width, length].join('-')];
+    const run = decode(variant.runs[faults ? target + '-' + faults : 'clean']);
+    return { bps, response: first(run), misses: run.filter((x) => x.outcome === 'Late').length };
+  });
+  const due = d.streams[target].deadline_ns;
+  const cap = Math.max(due, ...options.map((o) => o.response));
+  const compareRates = `<section class="panel pad mini rate-comparison">
+  <div class="row"><h2>Data rate comparison</h2><small>${names[target]} · First response vs ${ms(due)} ms deadline</small></div>
+  <div class="variants">${options
+    .map(
+      (o) => `<button data-bps="${o.bps}" aria-pressed="${dataRate === o.bps}">
+    <span>${o.bps ? o.bps / 1e6 + ' Mbit/s' : 'BRS off'}${dataRate === o.bps ? icon('check') : ''}</span>
+    <strong>${ms(o.response, 4)} <small>ms</small></strong>
+    <span class="meter" style="--fraction:${(100 * o.response) / cap}%;--limit:${(100 * due) / cap}%;--color:var(--${o.response > due ? 'bad' : 'accent'})"></span>
+    <small>${o.misses === 0 ? 'All on time' : o.misses + ' late across all streams'}</small>
+   </button>`,
+    )
+    .join('')}</div></section>`;
   const end = Math.max(d.window_ns, actual.at(-1).end, clean.at(-1).end);
   const duration = Math.ceil(end / 500000) * 500000;
   const px = (t) => 108 + (950 * t) / duration;
@@ -1946,12 +3307,14 @@ function fdUpdate() {
  <defs><pattern id="fdHatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(40)"><rect width="7" height="7" fill="#da7977"/><rect width="3" height="7" fill="#ffaaa0"/></pattern></defs>
  ${Array.from({ length: 9 }, (_, i) => `<line x1="${px((duration * i) / 8)}" x2="${px((duration * i) / 8)}" y1="21" y2="140" stroke="#393d42"/><text x="${px((duration * i) / 8)}" y="157" text-anchor="middle">${Number(((duration * i) / 8e6).toFixed(4))}</text>`).join('')}
  ${lane(clean, 32, 'Clean')}${lane(actual, 93, faults ? 'With faults' : 'No faults')}
+ <path id="fd-cursor" pointer-events="none" stroke="var(--ink)" stroke-width="1.3"/>
  <path d="M${px(d.streams[target].deadline_ns)} 20v119" stroke="white" stroke-dasharray="3 3" pointer-events="none"/>
  <text x="${px(d.streams[target].deadline_ns)}" y="13" text-anchor="middle">${names[target]} due</text>
  </svg></div>
- <div class="row fd-detail"><p id="fd-event"></p><div class="actions"><button id="fd-prev" aria-label="Previous attempt">${icon('left')}</button><button id="fd-next" aria-label="Next attempt">${icon('right')}</button></div></div>
+ <div class="row fd-detail"><p id="fd-event"></p><div class="actions"><button id="play" class="primary">${icon('play')}Play</button><button id="fd-prev" aria-label="Previous attempt">${icon('left')}</button><button id="fd-next" aria-label="Next attempt">${icon('right')}</button></div></div>
  <p class="hint">${faults ? `Failed transmissions and recovery occupy ${us(lost)}. ${names[target]} waits an additional ${us(delay - lost)} behind higher priorities.` : 'No failures injected. Both schedules match.'}</p>
  </section>
+ ${compareRates}
  <section class="panel"><div class="row table-top"><h2>Response by stream</h2><small>Observed peaks · ms</small></div>
  <div class="scroll"><table><thead><tr><th>Priority order</th><th>Payload</th><th>Period</th><th>Deadline</th><th>Clean</th><th>Selected</th><th>Misses</th></tr></thead>
  <tbody>${d.streams.map((m, i) => `<tr><td>${i + 1} · ${m.name}</td><td>${c.costs[i].payload} B</td><td>${ms(m.period_ns)}</td><td>${ms(m.deadline_ns)}</td><td>${ms(peak(clean, i), 4)}</td><td class="${peak(completed, i) > m.deadline_ns ? 'neg' : ''}">${ms(peak(completed, i), 4)}</td><td>${completed.filter((x) => x.i === i && x.outcome === 'Late').length}</td></tr>`).join('')}</tbody></table></div></section>`;
@@ -1966,6 +3329,7 @@ function fdUpdate() {
       .forEach((g) =>
         g.classList.toggle('selected', g.dataset.which === which && Number(g.dataset.event) === i),
       );
+    $('#fd-cursor').setAttribute('d', 'M' + px(x.end) + ' 20v119');
     $('#fd-event').textContent =
       `${key === 'actual' ? 'Selected' : 'Clean'} · ${x.name} #${x.instance} · Attempt ${x.attempt} · ${us(x.start)} – ${us(x.end)} · ${x.outcome}${x.recovery ? ' + ' + us(x.recovery) + ' recovery' : ''}`;
     $('#fd-prev').disabled = i === 0;
@@ -1977,10 +3341,39 @@ function fdUpdate() {
   }
   $('.fd-timeline svg').onclick = (e) => {
     const g = e.target.closest('[data-which]');
-    if (g) inspect(g.dataset.which, Number(g.dataset.event));
+    if (g) {
+      stop();
+      inspect(g.dataset.which, Number(g.dataset.event));
+    }
   };
-  $('#fd-prev').onclick = () => inspect(which, selected - 1);
-  $('#fd-next').onclick = () => inspect(which, selected + 1);
+  $('#fd-prev').onclick = () => {
+    stop();
+    inspect(which, selected - 1);
+  };
+  $('#fd-next').onclick = () => {
+    stop();
+    inspect(which, selected + 1);
+  };
+  let started = false;
+  $('#play').onclick = () => {
+    if (timer) return stop();
+    if (!started || selected === actual.length - 1 || which === 'clean') inspect('actual', 0);
+    started = true;
+    $('#play').innerHTML = icon('pause') + 'Pause';
+    timer = setInterval(() => {
+      inspect('actual', selected + 1);
+      if (selected === actual.length - 1) stop();
+    }, 850);
+  };
+  document.querySelectorAll('[data-bps]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        setup.dataRate = Number(b.dataset.bps);
+        $('#fd-dataRate').value = setup.dataRate;
+        fdUpdate();
+        document.querySelector('[data-bps][aria-pressed=true]').focus({ preventScroll: true });
+      }),
+  );
   inspect(
     'actual',
     actual.findIndex((x) => x.i === target && !x.recovery),
@@ -2025,8 +3418,13 @@ function render() {
     icon('db') + (['overview', 'lab'].includes(view) ? 'ROAD ambient' : 'Test cases');
   if (view === 'fd') $('#source').innerHTML = icon('db') + 'Synthetic';
   $('#help').onclick = view === 'fd' ? fdHelp : showOverviewHelp;
+  document.body.dataset.view = view;
   document.title = views[view] + ' · CAN Timing';
   ({ overview, fd, lab, replay, tests: validation })[view]();
+  $('#vehicle')?.setAttribute(
+    'title',
+    'Illustrative vehicle · drag to rotate, double-click to reset',
+  );
   if ($('#rate'))
     $('#rate').onchange = (e) => {
       rate = +e.target.value;
@@ -2035,6 +3433,23 @@ function render() {
       render();
     };
 }
+function theme(light) {
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  $('#theme').innerHTML = icon(light ? 'moon' : 'sun');
+  $('#theme').title = light ? 'Dark theme' : 'Light theme';
+  if (redraw) redraw();
+}
+let initialLight = false;
+try {
+  initialLight = localStorage.getItem('canTimingTheme') === 'light';
+} catch {}
+theme(initialLight);
+$('#theme').onclick = () => {
+  theme(document.documentElement.dataset.theme !== 'light');
+  try {
+    localStorage.setItem('canTimingTheme', document.documentElement.dataset.theme);
+  } catch {}
+};
 window.onhashchange = () => {
   render();
   window.scrollTo(0, 0);

@@ -77,6 +77,7 @@ def document():
     font = b64encode((ASSETS / "public-sans.woff2").read_bytes()).decode()
     css = (ASSETS / "style.css").read_text().replace("@FONT@", font)
     code = (ASSETS / "app.js").read_text().replace("/* FD_LAB */", (ASSETS / "fd.js").read_text())
+    code = code.replace("/* VEHICLE */", (ASSETS / "vehicle.js").read_text())
     return (source.replace("@STYLE@", css).replace("@LICENSE@", (ASSETS / "OFL.txt").read_text())
             .replace("@APP@", code)
             .replace("@DATA@", json.dumps(payload, separators=(",", ":")).replace("<", r"\u003c")))

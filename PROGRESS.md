@@ -1,9 +1,15 @@
 # Progress
 
-- Current phase — Phase 8 complete. CAN FD and fault injection are available in the offline dashboard.
-- Last gate completed — Gate 8. The learner requested uninterrupted completion.
-- Open questions — Original physical bus assumptions remain unresolved. FD experiments are entirely fictional.
-- Next step — Open dashboard.html and choose CAN FD. Changes remain local.
+- Current phase — Phase 9 complete. Offline dashboard redesign.
+- Last gate completed — Gate 9. The learner requested uninterrupted completion.
+- Open questions — Physical bus assumptions remain unresolved. The car is illustrative. CAN FD scenarios remain synthetic.
+- Next step — Open dashboard.html locally. Select missed messages or compare priority orders. No publication requested.
+
+## Gate 9
+
+Added a rotating vehicle, persistent theme choice, linked chart and table, response comparisons, priority miss grids, CAN FD playback and data-rate comparison, and selectable validation intervals. The trial grid groups counts by outcome, without implying chronological order. The analysis and datasets are unchanged.
+
+Verification — All 29 tests passed under make check. Offline Chrome passed tests/dashboard.cjs at widths of 1440, 768 and 390 CSS pixels with device scale factors of 2, 1 and 3 respectively.
 
 ## Gate 1
 

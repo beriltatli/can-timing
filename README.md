@@ -12,11 +12,13 @@ The ROAD analysis assumes a single error-free Classical CAN bus. It excludes gat
 
 Open [dashboard.html](dashboard.html) locally in a browser. It embeds the results and font, so it works offline. Select a response bar for exact timings, filter the message table or export CSV. **Priority lab** compares fixed alias and Audsley orders as periods scale at zero jitter. Its separate interval experiment varies the sporadic assumptions. **Bus replay** steps through the Davis example and both search witnesses. **Validation** displays the test evidence.
 
+![Offline dashboard showing modeled load, timing by priority and deadline misses](docs/dashboard.png)
+
 Run `make dashboard` to rebuild the HTML and [experiments](results/experiments.json) from the existing reports. The slider selects precomputed points. The displayed loads describe a model, not live traffic.
 
 ## Synthetic CAN FD and fault injection
 
-The [CAN FD tab](dashboard.html#fd) runs independently of ROAD. Change nominal and data rates, identifier width, Vector payload and failed attempts. Select any timeline segment to inspect its timing or export both schedules. [All 3,200 offline traces](results/fd.json) use synchronous fictional streams in priority order with zero jitter. We drain releases from a 4 ms window.
+The [CAN FD tab](dashboard.html#fd) runs independently of ROAD. Change nominal and data rates, identifier width, Vector payload and failed attempts. Compare the same fault pattern across data rates or play the transmission sequence. Select any timeline segment to inspect its timing or export both schedules. [All 3,200 offline traces](results/fd.json) use synchronous fictional streams in priority order with zero jitter. We drain releases from a 4 ms window.
 
 At 500 kbit/s nominal and 2 Mbit/s data, the default 64-byte Vector response moves from 0.5285 to 1.5865 ms after two failed attempts. Its deadline is 1.2 ms. Each failed attempt occupies a full frame plus 31 nominal recovery bits. A higher-priority release can win arbitration before the retry. This stress model adapts Davis’s Classical CAN recovery allowance. It does not model physical faults, error confinement or bus-off. [Frame budget references](refs/SOURCES.md) explain the timing assumptions.
 

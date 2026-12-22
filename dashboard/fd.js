@@ -66,6 +66,7 @@ function fd() {
   fdUpdate();
 }
 function fdUpdate() {
+  stop();
   const d = data.fd,
     { nominal, dataRate, width, length, target, faults } = setup;
   const c = d.cases[[nominal, dataRate, width, length].join('-')];
@@ -102,6 +103,26 @@ function fdUpdate() {
   const lost = faults * (c.costs[target].nominal_ns + c.costs[target].data_ns + c.recovery_ns);
   const misses = completed.filter((x) => x.outcome === 'Late').length;
   const peak = (run, i) => Math.max(...run.filter((x) => x.i === i).map((x) => x.end - x.release));
+  // Compare the same first instance under identical injected faults.
+  const options = d.data_rates.map((bps) => {
+    const variant = d.cases[[nominal, bps, width, length].join('-')];
+    const run = decode(variant.runs[faults ? target + '-' + faults : 'clean']);
+    return { bps, response: first(run), misses: run.filter((x) => x.outcome === 'Late').length };
+  });
+  const due = d.streams[target].deadline_ns;
+  const cap = Math.max(due, ...options.map((o) => o.response));
+  const compareRates = `<section class="panel pad mini rate-comparison">
+  <div class="row"><h2>Data rate comparison</h2><small>${names[target]} · First response vs ${ms(due)} ms deadline</small></div>
+  <div class="variants">${options
+    .map(
+      (o) => `<button data-bps="${o.bps}" aria-pressed="${dataRate === o.bps}">
+    <span>${o.bps ? o.bps / 1e6 + ' Mbit/s' : 'BRS off'}${dataRate === o.bps ? icon('check') : ''}</span>
+    <strong>${ms(o.response, 4)} <small>ms</small></strong>
+    <span class="meter" style="--fraction:${(100 * o.response) / cap}%;--limit:${(100 * due) / cap}%;--color:var(--${o.response > due ? 'bad' : 'accent'})"></span>
+    <small>${o.misses === 0 ? 'All on time' : o.misses + ' late across all streams'}</small>
+   </button>`,
+    )
+    .join('')}</div></section>`;
   const end = Math.max(d.window_ns, actual.at(-1).end, clean.at(-1).end);
   const duration = Math.ceil(end / 500000) * 500000;
   const px = (t) => 108 + (950 * t) / duration;
@@ -136,12 +157,14 @@ function fdUpdate() {
  <defs><pattern id="fdHatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(40)"><rect width="7" height="7" fill="#da7977"/><rect width="3" height="7" fill="#ffaaa0"/></pattern></defs>
  ${Array.from({ length: 9 }, (_, i) => `<line x1="${px((duration * i) / 8)}" x2="${px((duration * i) / 8)}" y1="21" y2="140" stroke="#393d42"/><text x="${px((duration * i) / 8)}" y="157" text-anchor="middle">${Number(((duration * i) / 8e6).toFixed(4))}</text>`).join('')}
  ${lane(clean, 32, 'Clean')}${lane(actual, 93, faults ? 'With faults' : 'No faults')}
+ <path id="fd-cursor" pointer-events="none" stroke="var(--ink)" stroke-width="1.3"/>
  <path d="M${px(d.streams[target].deadline_ns)} 20v119" stroke="white" stroke-dasharray="3 3" pointer-events="none"/>
  <text x="${px(d.streams[target].deadline_ns)}" y="13" text-anchor="middle">${names[target]} due</text>
  </svg></div>
- <div class="row fd-detail"><p id="fd-event"></p><div class="actions"><button id="fd-prev" aria-label="Previous attempt">${icon('left')}</button><button id="fd-next" aria-label="Next attempt">${icon('right')}</button></div></div>
+ <div class="row fd-detail"><p id="fd-event"></p><div class="actions"><button id="play" class="primary">${icon('play')}Play</button><button id="fd-prev" aria-label="Previous attempt">${icon('left')}</button><button id="fd-next" aria-label="Next attempt">${icon('right')}</button></div></div>
  <p class="hint">${faults ? `Failed transmissions and recovery occupy ${us(lost)}. ${names[target]} waits an additional ${us(delay - lost)} behind higher priorities.` : 'No failures injected. Both schedules match.'}</p>
  </section>
+ ${compareRates}
  <section class="panel"><div class="row table-top"><h2>Response by stream</h2><small>Observed peaks · ms</small></div>
  <div class="scroll"><table><thead><tr><th>Priority order</th><th>Payload</th><th>Period</th><th>Deadline</th><th>Clean</th><th>Selected</th><th>Misses</th></tr></thead>
  <tbody>${d.streams.map((m, i) => `<tr><td>${i + 1} · ${m.name}</td><td>${c.costs[i].payload} B</td><td>${ms(m.period_ns)}</td><td>${ms(m.deadline_ns)}</td><td>${ms(peak(clean, i), 4)}</td><td class="${peak(completed, i) > m.deadline_ns ? 'neg' : ''}">${ms(peak(completed, i), 4)}</td><td>${completed.filter((x) => x.i === i && x.outcome === 'Late').length}</td></tr>`).join('')}</tbody></table></div></section>`;
@@ -156,6 +179,7 @@ function fdUpdate() {
       .forEach((g) =>
         g.classList.toggle('selected', g.dataset.which === which && Number(g.dataset.event) === i),
       );
+    $('#fd-cursor').setAttribute('d', 'M' + px(x.end) + ' 20v119');
     $('#fd-event').textContent =
       `${key === 'actual' ? 'Selected' : 'Clean'} · ${x.name} #${x.instance} · Attempt ${x.attempt} · ${us(x.start)} – ${us(x.end)} · ${x.outcome}${x.recovery ? ' + ' + us(x.recovery) + ' recovery' : ''}`;
     $('#fd-prev').disabled = i === 0;
@@ -167,10 +191,39 @@ function fdUpdate() {
   }
   $('.fd-timeline svg').onclick = (e) => {
     const g = e.target.closest('[data-which]');
-    if (g) inspect(g.dataset.which, Number(g.dataset.event));
+    if (g) {
+      stop();
+      inspect(g.dataset.which, Number(g.dataset.event));
+    }
   };
-  $('#fd-prev').onclick = () => inspect(which, selected - 1);
-  $('#fd-next').onclick = () => inspect(which, selected + 1);
+  $('#fd-prev').onclick = () => {
+    stop();
+    inspect(which, selected - 1);
+  };
+  $('#fd-next').onclick = () => {
+    stop();
+    inspect(which, selected + 1);
+  };
+  let started = false;
+  $('#play').onclick = () => {
+    if (timer) return stop();
+    if (!started || selected === actual.length - 1 || which === 'clean') inspect('actual', 0);
+    started = true;
+    $('#play').innerHTML = icon('pause') + 'Pause';
+    timer = setInterval(() => {
+      inspect('actual', selected + 1);
+      if (selected === actual.length - 1) stop();
+    }, 850);
+  };
+  document.querySelectorAll('[data-bps]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        setup.dataRate = Number(b.dataset.bps);
+        $('#fd-dataRate').value = setup.dataRate;
+        fdUpdate();
+        document.querySelector('[data-bps][aria-pressed=true]').focus({ preventScroll: true });
+      }),
+  );
   inspect(
     'actual',
     actual.findIndex((x) => x.i === target && !x.recovery),
