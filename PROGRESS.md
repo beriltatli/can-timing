@@ -1,8 +1,8 @@
 # Progress
 
-- Current phase — Phase 3 complete. Continue without questions per user instruction.
-- Last gate completed — Gate 3.
-- Next step — Measure optimism across loads.
+- Current phase — Phase 4 complete. Continue without questions per user instruction.
+- Last gate completed — Gate 4.
+- Next step — Run ROAD scenarios and breakdown searches.
 
 ## Gate 1
 
@@ -19,3 +19,7 @@ results/paper.json reproduces the worked examples. For C, busy period in ms 1 �
 ## Gate 3
 
 10,498 distinct sets passed after raising the budget from 10,000 trials (9,998 distinct). All four mutants caught. See results/properties.json for seeds and witnesses. Event latency includes release delay, queued latency excludes it.
+
+## Gate 4
+
+First hit at 82.999914% on target 4, original 425000 ns versus observed 450998 ns. First false pass 715000 ≤ 826531 < 888469 ns. Of 1000 trials per bin, 21 and 258 optimistic sets in the top two bins, zero elsewhere. See results/optimism.png and JSON.

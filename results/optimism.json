@@ -1,0 +1,165 @@
+{
+  "seed": 1994,
+  "rate": 1000000,
+  "completions_per_target": 64,
+  "first": {
+    "trial": 34,
+    "bin_lower": 80,
+    "utilization_percent": 82.99991407295005,
+    "messages": [
+      {
+        "name": "0",
+        "period": 1831326,
+        "deadline": 1831326,
+        "dlc": 4,
+        "jitter": 0,
+        "extended": false
+      },
+      {
+        "name": "1",
+        "period": 1204820,
+        "deadline": 1204820,
+        "dlc": 7,
+        "jitter": 0,
+        "extended": false
+      },
+      {
+        "name": "2",
+        "period": 417671,
+        "deadline": 417671,
+        "dlc": 1,
+        "jitter": 0,
+        "extended": false
+      },
+      {
+        "name": "3",
+        "period": 481928,
+        "deadline": 481928,
+        "dlc": 2,
+        "jitter": 0,
+        "extended": false
+      },
+      {
+        "name": "4",
+        "period": 179002,
+        "deadline": 179002,
+        "dlc": 1,
+        "jitter": 0,
+        "extended": false
+      }
+    ],
+    "target": 4,
+    "original_ns": 425000,
+    "observed_ns": 450998,
+    "corrected_ns": 450998
+  },
+  "first_false_pass": {
+    "trial": 96,
+    "bin_lower": 90,
+    "utilization_percent": 97.99986899488687,
+    "messages": [
+      {
+        "name": "0",
+        "period": 581633,
+        "deadline": 581633,
+        "dlc": 4,
+        "jitter": 0,
+        "extended": false
+      },
+      {
+        "name": "1",
+        "period": 428572,
+        "deadline": 428572,
+        "dlc": 5,
+        "jitter": 0,
+        "extended": false
+      },
+      {
+        "name": "2",
+        "period": 1040817,
+        "deadline": 1040817,
+        "dlc": 3,
+        "jitter": 0,
+        "extended": false
+      },
+      {
+        "name": "3",
+        "period": 290817,
+        "deadline": 290817,
+        "dlc": 4,
+        "jitter": 0,
+        "extended": false
+      },
+      {
+        "name": "4",
+        "period": 826531,
+        "deadline": 826531,
+        "dlc": 8,
+        "jitter": 0,
+        "extended": false
+      }
+    ],
+    "target": 4,
+    "original_ns": 715000,
+    "observed_ns": 888469,
+    "corrected_ns": 888469
+  },
+  "bins": [
+    {
+      "lower_exclusive": 30,
+      "upper_inclusive": 40,
+      "trials": 1000,
+      "optimistic": 0,
+      "false_passes": 0,
+      "frequency_percent": 0.0
+    },
+    {
+      "lower_exclusive": 40,
+      "upper_inclusive": 50,
+      "trials": 1000,
+      "optimistic": 0,
+      "false_passes": 0,
+      "frequency_percent": 0.0
+    },
+    {
+      "lower_exclusive": 50,
+      "upper_inclusive": 60,
+      "trials": 1000,
+      "optimistic": 0,
+      "false_passes": 0,
+      "frequency_percent": 0.0
+    },
+    {
+      "lower_exclusive": 60,
+      "upper_inclusive": 70,
+      "trials": 1000,
+      "optimistic": 0,
+      "false_passes": 0,
+      "frequency_percent": 0.0
+    },
+    {
+      "lower_exclusive": 70,
+      "upper_inclusive": 80,
+      "trials": 1000,
+      "optimistic": 0,
+      "false_passes": 0,
+      "frequency_percent": 0.0
+    },
+    {
+      "lower_exclusive": 80,
+      "upper_inclusive": 90,
+      "trials": 1000,
+      "optimistic": 21,
+      "false_passes": 0,
+      "frequency_percent": 2.1
+    },
+    {
+      "lower_exclusive": 90,
+      "upper_inclusive": 100,
+      "trials": 1000,
+      "optimistic": 258,
+      "false_passes": 12,
+      "frequency_percent": 25.8
+    }
+  ]
+}
