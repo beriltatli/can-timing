@@ -34,3 +34,7 @@ The learner asked to continue without gate questions. These are findings from th
 - An optimistic prediction is unsafe as a bound. It creates a false deadline verdict only when the deadline lies between the prediction and the observation, including equality with the prediction.
 - Bus utilization alone cannot guarantee deadlines. The ROAD model combines minimum sporadic intervals, padded frames, anonymized order and synthetic deadlines. Its limits are conditional on all of them.
 - Audsley fixes the lowest feasible priority at each step. Higher-priority order does not affect the candidate's aggregate interference. No order repairs a message whose own release delay plus transmission time already exceeds its deadline.
+
+# Dashboard and sensitivity
+
+When a sporadic minimum changes, both modeled demand and the implicit deadline change. The first failure can move to another alias. The sensitivity panel leaves the original model intact so this effect remains visible. A fixed priority order tested at multiple loads answers a different question from finding a new feasible order at each load.

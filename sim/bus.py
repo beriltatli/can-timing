@@ -16,7 +16,7 @@ def duration(m, bit):
     return bit * ((80 if m.extended else 55) + 10*m.dlc)
 
 
-def simulate(messages, bit, offsets, delays, completions, *, critical=None):
+def simulate(messages, bit, offsets, delays, completions, *, critical=None, trace=None):
     """Stop after a finite number of completions. Delays repeat per stream."""
     tx = [duration(m, bit) for m in messages]
     arrivals, waiting = [], []
@@ -46,7 +46,11 @@ def simulate(messages, bit, offsets, delays, completions, *, critical=None):
             ready, i, q, nominal = heappop(arrivals)
             heappush(waiting, (i, q, ready, nominal))
             release(i, q+1, ready)
-        i, _, ready, nominal = heappop(waiting)
+        i, q, ready, nominal = heappop(waiting)
+        if trace is not None:
+            trace.append(dict(name=messages[i].name, instance=q+1, event_ns=nominal,
+                              ready_ns=ready, start_ns=now, finish_ns=now+tx[i],
+                              due_ns=nominal+messages[i].deadline))
         now += tx[i]
         queued[i] = max(queued[i], now-ready)
         event[i] = max(event[i], now-nominal)

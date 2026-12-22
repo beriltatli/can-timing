@@ -1,9 +1,9 @@
 # Progress
 
-- Current phase — Phase 6 complete. All planned phases complete locally.
-- Last gate completed — Gate 6. User requested uninterrupted completion after Gate 1.
-- Open questions — Actual priorities, DLCs, deadlines and physical bit rate cannot be recovered from ROAD alone.
-- Next step — None required locally. The earlier private push covered Phases 0 and 1 only.
+- Current phase — Phase 7 complete. Offline dashboard and sensitivity experiments delivered locally.
+- Last gate completed — Gate 7. The learner requested uninterrupted completion.
+- Open questions — Physical rate, original priorities, deadlines, DLC and actual release jitter remain unobservable.
+- Next step — Open dashboard.html locally. No publication requested for this phase.
 
 ## Gate 1
 
@@ -39,3 +39,11 @@ Audsley preserves periods and removes all corrected misses at zero jitter (10 at
 | First instance only | Caught | 6727999 | 5464000 |
 | Ignore stuffing | Caught | 384999 | 345000 |
 | Strict arrival boundary | Caught | 1816000 | 1064000 |
+
+## Gate 7
+
+The self-contained dashboard supports all four ROAD scenarios, sortable message details, filtered CSV, two fixed priority orders, three replay traces and validation evidence. The zero-jitter lab samples 5–95% load plus each baseline. It does not re-optimize at each sample. The fixed Audsley order passed every sampled point, which does not establish a maximum feasible load.
+
+The 18 sensitivity cases vary sporadic intervals and deadlines separately from the main workload. At 500 kbit/s with J=0, changing only 671 from the usable minimum to p05 moved the first corrected miss from 15.71% (671) to 21.78% (6E0). This is a hypothetical change to the model, not a repair.
+
+Run make dashboard to regenerate experiments and HTML from the checked-in results. make reproduce also rebuilds them from raw data. All 24 tests passed. The optional offline browser suite runs via node tests/dashboard.cjs with Playwright and Chrome installed. Tested at 1440, 768 and 390 px.

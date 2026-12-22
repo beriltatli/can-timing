@@ -41,6 +41,12 @@ def render():
 
 This is a single error-free Classical CAN bus. It excludes gateway delays between buses, controller-internal queuing, software release jitter derived from scheduling tasks, retransmissions and CAN FD. ROAD anonymization removed priority information and traffic, merged streams and padded payloads. These results cannot certify the source vehicle.
 
+## Interactive dashboard
+
+Open [dashboard.html](dashboard.html) locally in a browser. It embeds the results and font, so it works offline. Select a response bar for exact timings, filter the message table or export CSV. **Priority lab** compares fixed alias and Audsley orders as periods scale at zero jitter. Its separate interval experiment varies the sporadic assumptions. **Bus replay** steps through the Davis example and both search witnesses. **Validation** displays the test evidence.
+
+Run `make dashboard` to rebuild the HTML and [experiments](results/experiments.json) from the existing reports. The slider selects precomputed points. The displayed loads describe a model, not live traffic.
+
 ## Evidence from the reconstructed bus
 
 The [inference table](results/message_set.md) covers {len(data['messages'])} aliases. The model assumes standard frames, ascending numeric alias priority, maximum published DLC and worst-case bit stuffing. The intermission counts toward completion. We excluded {data['excluded_fff']:,} filler records from this workload. The rate remains unresolved.

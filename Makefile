@@ -1,6 +1,6 @@
 PYTHON = .venv/bin/python
 
-.PHONY: check reproduce
+.PHONY: check reproduce dashboard
 check:
 	$(PYTHON) -m unittest discover -s tests -v
 
@@ -14,4 +14,8 @@ reproduce:
 	$(PYTHON) -m search.road
 	$(PYTHON) -m search.report
 	$(PYTHON) -m analysis.priority
+	$(PYTHON) -m dashboard.build
 	$(PYTHON) -m search.readme
+
+dashboard:
+	$(PYTHON) -m dashboard.build

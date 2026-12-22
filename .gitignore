@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 
 .hypothesis/
+
+.taste-skill/
+.playwright-cli/
