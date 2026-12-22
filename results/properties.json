@@ -1,0 +1,33 @@
+{
+  "distinct_sets": 10498,
+  "mutations": {
+    "NoBlocking": {
+      "seed": 0,
+      "index": 0,
+      "observed_ns": 384999,
+      "mutant_ns": 250000,
+      "corrected_ns": 385000
+    },
+    "FirstOnly": {
+      "seed": 1000000000,
+      "index": 4,
+      "observed_ns": 6727999,
+      "mutant_ns": 5464000,
+      "corrected_ns": 6728000
+    },
+    "NoStuffing": {
+      "seed": 0,
+      "index": 0,
+      "observed_ns": 384999,
+      "mutant_ns": 345000,
+      "corrected_ns": 385000
+    },
+    "StrictArrival": {
+      "seed": 6328318733,
+      "index": 1,
+      "observed_ns": 1816000,
+      "mutant_ns": 1064000,
+      "corrected_ns": 1816000
+    }
+  }
+}

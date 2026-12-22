@@ -1,8 +1,8 @@
 # Progress
 
-- Current phase — Phase 2 complete. Continue through Phase 6 without questions per user instruction.
-- Last gate passed — Gate 2. Gate 1 authorized by GO.
-- Next step — Independent simulation and mutation checks.
+- Current phase — Phase 3 complete. Continue without questions per user instruction.
+- Last gate completed — Gate 3.
+- Next step — Measure optimism across loads.
 
 ## Gate 1
 
@@ -15,3 +15,7 @@ Reproduction uses Python 3.11 in .venv with requirements.txt installed. Run make
 ## Gate 2
 
 results/paper.json reproduces the worked examples. For C, busy period in ms 1 → 3 → 4 → 6 → 7 → 7. Queue iterations 0 → 2 → 2 and 3 → 4 → 5 → 6 → 6. Responses 3 and 3.5 against 3.25. Table 1 is transcribed context. Tables 2–5 are tested.
+
+## Gate 3
+
+10,498 distinct sets passed after raising the budget from 10,000 trials (9,998 distinct). All four mutants caught. See results/properties.json for seeds and witnesses. Event latency includes release delay, queued latency excludes it.

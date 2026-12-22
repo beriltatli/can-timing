@@ -9,3 +9,4 @@ reproduce:
 	$(PYTHON) -m canlog.infer
 	$(PYTHON) -m canlog.report
 	$(PYTHON) -m analysis.paper
+	$(PYTHON) -m tests.properties
